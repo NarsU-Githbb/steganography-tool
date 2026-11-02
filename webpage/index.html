@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvisiBits | Digital Forensics</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<header>
+    <div class="logo">┣▇▇▇═──Invisi<span>Bit▀▄s</span></div>
+    <nav>
+        <a href="#encode">Encode</a>
+        <a href="#decode">Decode</a>
+        <a href="#detect">Detect</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="hero">
+        <p class="terminal-text">> MATRIX INSPIRED DIGITAL FORENSICS TOOL</p>
+        <h1>HIDE IN <span>PLAIN SIGHT.</span></h1>
+        <p class="subtitle">
+            Encode, decode and investigate hidden data
+            inside images and audio files.
+        </p>
+    </section>
+
+        <!-- SUPPORTED FORMATS -->
+
+    <section class="formats">
+        <h2>SUPPORTED FORMATS</h2>
+
+        <div class="format-grid">
+            <div class="format-card">
+                <span>▧</span>
+                <h3>PNG</h3>
+                <p>LSB Image Encoding</p>
+            </div>
+
+            <div class="format-card">
+                <span>▧</span>
+                <h3>JPG / JPEG</h3>
+                <p>Image Processing</p>
+            </div>
+
+            <div class="format-card">
+                <span>♫</span>
+                <h3>WAV</h3>
+                <p>Audio Steganography</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ENCODE SECTION -->
+
+    <section class="tool-section" id="encode">
+
+        <div class="section-heading">
+            <span class="number">01</span>
+            <h2>ENCODE MESSAGE</h2>
+            <span class="tag">ENCRYPT / HIDE</span>
+        </div>
+
+        <div class="panel">
+
+            <label>SELECT CARRIER FILE</label>
+
+            <div class="upload-box">
+                <input type="file" id="encodeFile"
+                accept=".png,.jpg,.jpeg,.wav,image/png,image/jpeg,audio/wav">
+
+                <div class="upload-icon">⬆</div>
+                <h3>Drop your file here</h3>
+                <p>or click to browse</p>
+                <small>PNG / JPG / JPEG / WAV — MAX 5MB</small>
+            </div>
+
+            <label>SECRET MESSAGE</label>
+            <textarea id="secretMessage"
+            placeholder="Enter the message you want to hide..."></textarea>
+
+            <div class="character-count">MAX SIZE DEPENDS ON FILE CAPACITY</div>
+
+            <label>PASSWORD ENCRYPTION <span class="optional">(OPTIONAL)</span></label>
+            <input type="password" placeholder="Enter encryption password">
+
+            <button class="primary-btn">
+                🔒 ENCODE MESSAGE
+            </button>
+
+        </div>
+    </section>
+
+
+    <!-- DECODE SECTION -->
+
+    <section class="tool-section" id="decode">
+
+        <div class="section-heading">
+            <span class="number">02</span>
+            <h2>DECODE MESSAGE</h2>
+            <span class="tag">EXTRACT / REVEAL</span>
+        </div>
+
+        <div class="panel">
+
+            <label>UPLOAD STEGANOGRAPHIC FILE</label>
+
+            <div class="upload-box">
+                <input type="file" id="decodeFile"
+                accept=".png,.jpg,.jpeg,.wav,image/png,image/jpeg,audio/wav">
+
+                <div class="upload-icon">⬆</div>
+                <h3>Upload hidden-data file</h3>
+                <p>or drag and drop here</p>
+                <small>PNG / JPG / JPEG / WAV — MAX 5MB</small>
+            </div>
+
+            <label>DECRYPTION PASSWORD</label>
+            <input type="password"
+            placeholder="Enter password if encrypted">
+
+            <button class="primary-btn">
+                🔓 DECODE MESSAGE
+            </button>
+
+            <label>EXTRACTED MESSAGE</label>
+            <div class="message-output">
+                <p>// Your decoded message will appear here...</p>
+            </div>
+
+            <button class="secondary-btn">
+                ↓ DOWNLOAD MESSAGE (.TXT)
+            </button>
+
+        </div>
+    </section>
+
+
+    <!-- DETECTION SECTION -->
+
+    <section class="tool-section" id="detect">
+
+        <div class="section-heading">
+            <span class="number">03</span>
+            <h2>STEGANOGRAPHY DETECTOR</h2>
+            <span class="tag">ANALYSIS</span>
+        </div>
+
+        <div class="panel">
+
+            <label>UPLOAD FILE FOR ANALYSIS</label>
+
+            <div class="upload-box">
+                <input type="file" id="detectFile"
+                accept=".png,.jpg,.jpeg,.wav,image/png,image/jpeg,audio/wav">
+
+                <div class="upload-icon">⌕</div>
+                <h3>Analyze suspicious file</h3>
+                <p>Check for possible hidden data</p>
+                <small>PNG / JPG / JPEG / WAV — MAX 5MB</small>
+            </div>
+
+            <button class="primary-btn">
+                ⌕ ANALYZE FILE
+            </button>
+
+            <div class="message-output">
+                <p>// Analysis results will appear here...</p>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>INVISIBITS | DIGITAL FORENSICS TOOLKIT</p>
+    <small>HIDE IT. FIND IT. REVEAL IT.</small>
+</footer>
+
+</body>
+</html>
