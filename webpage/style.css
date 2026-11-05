@@ -376,10 +376,17 @@ footer small {
 
 @media (max-width: 650px) {
 
-    header {
+ header {
         flex-wrap: wrap;
+        justify-content: center;
         gap: 15px;
-        padding: 18px 5%;
+        padding: 18px 10px;
+    }
+
+       .logo {
+        margin-left: 0;
+        font-size: 18px;
+        text-align: center;
     }
 
     nav {

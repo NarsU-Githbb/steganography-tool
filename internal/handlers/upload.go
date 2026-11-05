@@ -1,0 +1,1 @@
+// Validates uploaded image files.

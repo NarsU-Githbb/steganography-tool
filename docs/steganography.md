@@ -34,6 +34,8 @@ The Least Significant Bit (LSB) technique is one of the most common and simplest
   2. The algorithm replaces the LSBs of the cover image's pixels with the bits of the secret message.
   3. The resulting image looks identical to the original, but now carries hidden payload data.
 
+I used LSB matching technique, since it's bit more undetectable comparing to lsb mitigation technique...
+
 ---
 
 ## Steganography vs Encryption? What's the Difference?
