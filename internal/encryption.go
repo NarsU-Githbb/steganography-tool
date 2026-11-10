@@ -7,3 +7,28 @@
 -Handling password-based encryption.
 
 */
+
+package internal 
+
+import (
+
+
+
+)
+
+func passwordEncryption() {
+
+
+}
+
+func passwordDecryption() {
+
+
+}
+
+
+
+
+
+
+

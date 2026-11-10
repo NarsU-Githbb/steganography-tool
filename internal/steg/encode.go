@@ -9,13 +9,13 @@ import (
 
 )
 
-/* EncodeMessage hides a message to png using the LSB Matching (±1) or optionally the 
+/* EncodeMessagedDef hides a message to png using the LSB Matching (±1) or optionally the 
 LSB Substitution technique (if user uses secret flag in server startup).
 
 Use Transform Domain LSB (DCT Coefficient embedding) for jpeg files
 */
 
-func EncodeMessage(inputPath, outputPath, message string, method string) error {
+func EncodeMessageDef(inputPath string, message string) ([]byte, error) {
 
 	// Add a null terminator marker "\x00" (00000000) so the decoder knows where to stop
 
@@ -59,13 +59,6 @@ func EncodeMessage(inputPath, outputPath, message string, method string) error {
 
 	bitIndex := 0
 	bitCount := len(bits)
-
-	// Optional LSB Substitution helper code:
-
-	replaceByte := func(currentByte byte, secretBit byte) byte {
-	// Clear the lowest bit using a bitmask (11111110) then bitwise OR the secret bit (0 or 1)
-	return (currentByte & 254) | secretBit
-	}
 
 	// Default helper inner-function to perform the LSB Matching math on a single channel byte
 
@@ -127,22 +120,87 @@ func EncodeMessage(inputPath, outputPath, message string, method string) error {
 		return fmt.Errorf("image is too small to hold the message")
 	}
 
-ext := filepath.Ext(inputPath)
-filename := filepath.Base(inputPath)
-name := filename[:len(filename)-len(ext)]
+var buf bytes.Buffer
+	err = png.Encode(&buf, outImg)
+	if err != nil {
+		return nil, err
+	}
 
-outputPath := filepath.Join(
-    filepath.Dir(inputPath),
-    name+"_steg"+ext,
-)
+	return buf.Bytes(), nil
+}	
 
-newFile, err := os.Create(outputPath)
-if err != nil {
-    return err
-}
-defer newFile.Close()
 
-return png.Encode(newFile, outImg)
 
-	return png.Encode(NewFileFile, outImg)
+  func EncodeMessageSubs(inputPath string, message string) ([]byte, error) {
+	message += "\x00"
+	bits := stringToBits(message)
+
+	ogFile, err := os.Open(inputPath)
+	if err != nil {
+		return nil, err
+	}
+	defer ogFile.Close()
+
+	img, err := png.Decode(ogFile)
+	if err != nil {
+		return nil, err
+	}
+
+	bounds := img.Bounds()
+	
+	var nrgbaImg *image.NRGBA
+	if concrete, ok := img.(*image.NRGBA); ok {
+		nrgbaImg = concrete
+	} else {
+		nrgbaImg = image.NewNRGBA(bounds)
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				nrgbaImg.Set(x, y, img.At(x, y))
+			}
+		}
+	}
+
+	outImg := image.NewNRGBA(bounds)
+	bitIndex := 0
+	bitCount := len(bits)
+
+	// LSB Substitution math on a single channel byte
+	replaceByte := func(currentByte byte, secretBit byte) byte {
+		return (currentByte & 254) | secretBit
+	}
+
+	// Loop applying Substitution Only
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			c := nrgbaImg.NRGBAAt(x, y)
+
+			if bitIndex < bitCount { 
+				c.R = replaceByte(c.R, bits[bitIndex])
+				bitIndex++ 
+			}
+			if bitIndex < bitCount { 
+				c.G = replaceByte(c.G, bits[bitIndex])
+				bitIndex++ 
+			}
+			if bitIndex < bitCount { 
+				c.B = replaceByte(c.B, bits[bitIndex])
+				bitIndex++ 
+			}
+
+			outImg.SetNRGBA(x, y, c)
+		}
+	}
+
+	if bitIndex < bitCount {
+		return nil, fmt.Errorf("image is too small for substitution encoding")
+	}
+
+	// Encode to an in-memory buffer and return the bytes for your web handler
+	var buf bytes.Buffer
+	err = png.Encode(&buf, outImg)
+	if err != nil {
+		return nil, err
+	}
+
+	return buf.Bytes(), nil
 }
