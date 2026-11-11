@@ -13,28 +13,21 @@ var Optional_lsb = flag.Bool("subs", false, "Uses a Simple LSB Substitution as d
 
 func main() {
 
-	flag.Parse()
+flag.Parse()
+use_method := Em(Optional_lsb)
+	
+// Docker assign the port dynamically.
 
-	// Docker assign the port dynamically.
+port := os.Getenv("PORT")
+if port == "" {
+	port = "8080"
+}
 
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
 
-	mux := http.NewServeMux()
+mux := http.NewServeMux()
 
-	fs := http.FileServer(http.Dir("./webpage"))
-	mux.Handle("/", fs)
-
-	mux.HandleFunc("/encode", func(w http.ResponseWriter, r *http.Request) {
-		method := "matching"
-		if *Optional_lsb { 
-			method = "substitution"
-		}
-		
-		log.Printf("Processing encoding request using global method: %s", method)
-	})
+mux.HandleFunc("/", ServePage)
+mux.HandleFunc("/encode", use_method.Encoding)
 
 //mux.handler functions here
 

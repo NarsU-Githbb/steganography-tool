@@ -11,29 +11,18 @@ import (
     "path/filepath"
 
 )
-/* 
 
-func ServePage(w http.ResponseWriter, r *http.Request) {
-
-    tmpl, err := template.ParseFiles("../webpage/index.html")
-    if err != nil {
-        log.Println("Failed to load layout", err)
-        http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-        return
-    }
-
-    validatedTMPL, err := validate(tmpl)
-    if err != nil {
-        log.Println("Template validation failed:", err)
-        http.Error(w, "Template validation failed", http.StatusInternalServerError)
-         return
-    }
-
-    validatedTMPL.Execute(w, nil)
+type EncodeMethod struct {
+	UseSubstitutionFlag bool
 }
-*/ 
 
-func Encoding(w http.ResponseWriter, r *http.Request) { 
+func Em(method bool) *EncodeMethod {
+return &EncodeMethod{
+	UseSubstitutionFlag: method,
+    } 
+}
+
+func (m *EncodeMethod) Encoding(w http.ResponseWriter, r *http.Request) {
 
       if r.Method != http.MethodPost {
         http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -100,35 +89,30 @@ stegReadyMSG = msg
 
 }
 
-
-  
 var stegImageBytes []byte
-var err error
 
-// Determine LSB Method from your program's startup flags
+if m.UseSubstitutionFlag {
+    stegImageBytes, err = EncodeMessageSubs(fileBytes, stegReadyMSG)
+	} else {
+		stegImageBytes, err = EncodeMessageDef(fileBytes, stegReadyMSG)
+	}
 
-    if UseSubstitutionFlag == true { 
-      stegImageBytes, err = EncodeMessageSubs(fileBytes, stegReadyMSG)
-    if err != nil {
-        http.Error(w, "Encoding failed", http.StatusInternalServerError)
-        return
-    }
+	if err != nil {
+		http.Error(w, "Encoding failed", http.StatusInternalServerError)
+		return
+	}
 
- } else {
-
-   stegImageBytes, err = EncodeMessageDef(fileBytes, stegReadyMSG)
-    if err != nil {
-        http.Error(w, "Encoding failed", http.StatusInternalServerError)
-        return
-    }
-}
+//file name logic & file output stuff
 
     origFilename := fileHeader.Filename 
     ext := filepath.Ext(origFilename)   
-    baseName := origFilename[:len(origFilename)-len(ext)]
-    downloadName := baseName + "_steg" + ext
-
-    w.Header().Set("Content-Type", "image/png")
+    baseName := strings.TrimSuffix(origFilename, ext)
+downloadName := baseName + "_steg" + ext
+if strings.HasSuffix(baseName, "_steg") {
+	downloadName = baseName + ext
+}
+contentType := http.DetectContentType(stegImageBytes)
+    w.Header().Set("Content-Type", contentType)
     w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", downloadName))
     w.Write(stegImageBytes)
 }

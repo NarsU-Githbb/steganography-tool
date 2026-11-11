@@ -1,2 +1,1 @@
 //	Handles decoding requests.
-
