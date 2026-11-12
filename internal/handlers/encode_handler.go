@@ -82,7 +82,12 @@ if password != "" {
 var stegReadyMSG string 
 
 if passwordCheck == true {
-stegReadyMSG = passwordEncryption(msg, password)
+stegReadyMSG, err = passwordEncryption(msg, password)
+ if err != nil {
+        http.Error(w, "password encyption failed!",
+            http.StatusInternalServerError)
+        return
+    }
 
 } else if passwordCheck == false {
 stegReadyMSG = msg
