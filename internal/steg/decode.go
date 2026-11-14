@@ -9,13 +9,17 @@ import (
 
 )
 
-func DecodeMessage(imagePath string) (string, error) {
-	
-	imageFile, err := os.Open(imagePath)
-	if err != nil {
-		return "", err
-	}
-	defer imageFile.Close()
+// LSB Substitution decoder
+func DecodeMessageSubs(fileBytes []byte) (string, error) {
+    return decodeLSB(fileBytes)
+}
+
+// LSB Matching decoder
+func DecodeMessageDef(fileBytes []byte) (string, error) {
+    return decodeLSB(fileBytes)
+}
+
+func decodeLSB(fileBytes []byte) (string, error) {
 
 	img, err := png.Decode(imageFile)
 	if err != nil {
@@ -56,4 +60,5 @@ func DecodeMessage(imagePath string) (string, error) {
 			}
 		}
 	}
+	  return "", errors.New("message terminator not found")
 }

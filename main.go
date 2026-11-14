@@ -14,7 +14,7 @@ var Optional_lsb = flag.Bool("subs", false, "Uses a Simple LSB Substitution as d
 func main() {
 
 flag.Parse()
-use_method := Em(Optional_lsb)
+use_method := LSBm(Optional_lsb)
 	
 // Docker assign the port dynamically.
 
@@ -28,7 +28,7 @@ mux := http.NewServeMux()
 
 mux.HandleFunc("/", ServePage)
 mux.HandleFunc("/encode", use_method.Encoding)
-mux.HandleFunc("/decode", Decoding)
+mux.HandleFunc("/decode", use_method.Decoding)
 
 //mux.handler functions here
 

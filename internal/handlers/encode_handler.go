@@ -12,17 +12,17 @@ import (
 
 )
 
-type EncodeMethod struct {
+type LSBMethod struct {
 	UseSubstitutionFlag bool
 }
 
-func Em(method bool) *EncodeMethod {
-return &EncodeMethod{
+func LSBm(method bool) *LSBMethod {
+return &LSBMethod{
 	UseSubstitutionFlag: method,
     } 
 }
 
-func (m *EncodeMethod) Encoding(w http.ResponseWriter, r *http.Request) {
+func (m *LSBMethod) Encoding(w http.ResponseWriter, r *http.Request) {
 
       if r.Method != http.MethodPost {
         http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
