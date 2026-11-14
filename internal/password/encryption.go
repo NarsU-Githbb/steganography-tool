@@ -48,7 +48,7 @@ return key, nil
 
 }
 
-func ConstructMessage(key, iv []byte, msg string) ([]byte, error) {
+func constructMessage(key, iv []byte, msg string) ([]byte, error) {
 
     /* Initialize ChaCha20-Poly1305 authenticated encryption.
 
@@ -87,7 +87,7 @@ nil -Additional authenticated data (AAD), currently unused */
 
 }
 
-func passwordEncryption(msg string, password string) (string, error) {
+func PasswordEncryption(msg string, password string) (string, error) {
 
 salt, err := SaltRandomizer() //16 byte salt
 	if err != nil {
