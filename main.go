@@ -28,6 +28,7 @@ mux := http.NewServeMux()
 
 mux.HandleFunc("/", ServePage)
 mux.HandleFunc("/encode", use_method.Encoding)
+mux.HandleFunc("/decode", Decoding)
 
 //mux.handler functions here
 

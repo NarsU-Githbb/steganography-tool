@@ -75,11 +75,11 @@ r.Body = http.MaxBytesReader(w, r.Body, 6<<20)
 password := r.FormValue("password")
 
 var passwordCheck bool
+var stegReadyMSG string 
+
 if password != "" {
     passwordCheck = true
 }
-
-var stegReadyMSG string 
 
 if passwordCheck == true {
 stegReadyMSG, err = passwordEncryption(msg, password)
@@ -92,6 +92,14 @@ stegReadyMSG, err = passwordEncryption(msg, password)
 } else if passwordCheck == false {
 stegReadyMSG = msg
 
+}
+
+payload, err := AddMagicHeader(stegReadyMSG, passwordCheck)
+
+if err != nil {
+    http.Error(w, "Failed to construct payload",
+        http.StatusInternalServerError)
+    return
 }
 
 var stegImageBytes []byte
