@@ -65,6 +65,14 @@ r.Body = http.MaxBytesReader(w, r.Body, 6<<20)
         return
     }
 
+    fileType, err := Validate(fileBytes)
+if err != nil {
+    http.Error(w, "Unsupported file type",
+        http.StatusBadRequest)
+    return
+}
+
+
   msg := r.FormValue("secretMessage")
 
         if msg == "" {
@@ -102,14 +110,33 @@ if err != nil {
     return
 }
 
+
+err = CheckCapacity(fileBytes, payload, fileType)
+if err != nil {
+    http.Error(w, "Message too large for this file",
+        http.StatusBadRequest)
+    return
+}
+
 var stegImageBytes []byte
 
+switch fileType {
+
+case "png", "wav":
+
 if m.UseSubstitutionFlag {
-    stegImageBytes, err = EncodeMessageSubs(fileBytes, stegReadyMSG)
+    stegImageBytes, err = EncodeMessageSubs(fileBytes, payload)
 	} else {
-		stegImageBytes, err = EncodeMessageDef(fileBytes, stegReadyMSG)
+		stegImageBytes, err = EncodeMessageDef(fileBytes, payload)
 	}
 
+case "jpeg":
+    stegImageBytes, err = EncodeMessageJPEG(fileBytes, payload)
+
+default:
+    http.Error(w, "Unsupported file type", http.StatusBadRequest)
+    return
+}
 	if err != nil {
 		http.Error(w, "Encoding failed", http.StatusInternalServerError)
 		return

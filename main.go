@@ -4,6 +4,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+	 "flag"
+	   "invisibits/internal/handlers"
 )
 
 //optional feature that changes the lsb method to more simpler one - just so I can 
@@ -14,7 +16,7 @@ var Optional_lsb = flag.Bool("subs", false, "Uses a Simple LSB Substitution as d
 func main() {
 
 flag.Parse()
-use_method := LSBm(Optional_lsb)
+use_method := LSBm(*Optional_lsb)
 	
 // Docker assign the port dynamically.
 
@@ -26,7 +28,9 @@ if port == "" {
 
 mux := http.NewServeMux()
 
-mux.HandleFunc("/", ServePage)
+mux.Handle("/webpage/", http.StripPrefix("/webpage/",
+    http.FileServer(http.Dir("webpage"))))
+mux.HandleFunc("/", handlers.ServePage)
 mux.HandleFunc("/encode", use_method.Encoding)
 mux.HandleFunc("/decode", use_method.Decoding)
 

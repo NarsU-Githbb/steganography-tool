@@ -1,0 +1,8 @@
+.git
+.gitignore
+*.exe
+*.test
+coverage.out
+docker-run.sh
+README.md
+docs/
