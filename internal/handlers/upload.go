@@ -31,10 +31,6 @@ func Validate(file []bytes) string, error {
     }
 }
 
-func CheckCapacity(fileBytes []byte, message string, fileType string) error {
-    // Calculate available embedding capacity
-    // Compare it against the message size
-    // Return an error if the message doesn't fit
-}
+//need to check the filesize if it's okay & then use the huffman coding
 
 

@@ -9,13 +9,13 @@ import (
 
 )
 
-/* EncodeMessagedDef hides a message to png using the LSB Matching (±1) or optionally the 
+/* EncodeMessagedPNG hides a message to png using the LSB Matching (±1) or optionally the 
 LSB Substitution technique (if user uses secret flag in server startup).
 
 Use Transform Domain LSB (DCT Coefficient embedding) for jpeg files
 */
 
-func EncodeMessageDef(inputPath string, message string) ([]byte, error) {
+func EncodeMessagePNG(inputPath string, message string) ([]byte, error) {
 
 	// Add a null terminator marker "\x00" (00000000) so the decoder knows where to stop
 
@@ -131,7 +131,7 @@ var buf bytes.Buffer
 
 
 
-  func EncodeMessageSubs(inputPath string, message string) ([]byte, error) {
+  func EncodeMessagePNGSubs(inputPath string, message string) ([]byte, error) {
 	message += "\x00"
 	bits := stringToBits(message)
 
@@ -204,3 +204,4 @@ var buf bytes.Buffer
 
 	return buf.Bytes(), nil
 }
+

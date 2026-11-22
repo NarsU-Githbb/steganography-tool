@@ -9,17 +9,7 @@ import (
 
 )
 
-// LSB Substitution decoder
-func DecodeMessageSubs(fileBytes []byte) (string, error) {
-    return decodeLSB(fileBytes)
-}
-
-// LSB Matching decoder
-func DecodeMessageDef(fileBytes []byte) (string, error) {
-    return decodeLSB(fileBytes)
-}
-
-func decodeLSB(fileBytes []byte) (string, error) {
+func DecodeMessagePNG(fileBytes []byte) (string, error) {
 
 	img, err := png.Decode(imageFile)
 	if err != nil {

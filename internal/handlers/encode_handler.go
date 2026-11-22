@@ -110,25 +110,24 @@ if err != nil {
     return
 }
 
-
-err = CheckCapacity(fileBytes, payload, fileType)
-if err != nil {
-    http.Error(w, "Message too large for this file",
-        http.StatusBadRequest)
-    return
-}
-
 var stegImageBytes []byte
 
 switch fileType {
 
-case "png", "wav":
+case "png":
 
 if m.UseSubstitutionFlag {
-    stegImageBytes, err = EncodeMessageSubs(fileBytes, payload)
+    stegImageBytes, err = EncodeMessagePNGSubs(fileBytes, payload)
 	} else {
-		stegImageBytes, err = EncodeMessageDef(fileBytes, payload)
+		stegImageBytes, err = EncodeMessagePNG(fileBytes, payload)
 	}
+
+case "wav":
+    if m.UseSubstitutionFlag {
+        stegImageBytes, err = EncodeMessageWAVSubs(fileBytes, payload)
+    } else {
+        stegImageBytes, err = EncodeMessageWAV(fileBytes, payload)
+    }
 
 case "jpeg":
     stegImageBytes, err = EncodeMessageJPEG(fileBytes, payload)

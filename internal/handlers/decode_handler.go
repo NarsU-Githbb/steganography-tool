@@ -49,19 +49,40 @@ r.Body = http.MaxBytesReader(w, r.Body, 6<<20)
         return
     }
 
+    // Identify file type
+    fileType, err := Validate(fileBytes)
+    if err != nil {
+        http.Error(w, "Unsupported file type", http.StatusBadRequest)
+        return
+    }
+
 var secretMessage string
 password := r.FormValue("password")
 
-if m.UseSubstitutionFlag {
-    secretMessage, err = DecodeMessageSubs(fileBytes)
-	} else {
-		secretMessage, err = DecodeMessageDef(fileBytes)
-	}
+ switch fileType {
 
-	if err != nil {
-		http.Error(w, "decoding failed", http.StatusInternalServerError)
-		return
-	}
+    case "png":
+
+		secretMessage, err = DecodeMessagePNG(fileBytes)
+
+
+    case "jpeg":
+
+        secretMessage, err = DecodeMessageJPEG(fileBytes)
+
+      case "wav":
+
+            secretMessage, err = DecodeMessageWAV(fileBytes)
+        }
+    default:
+        http.Error(w, "Unsupported file type", http.StatusBadRequest)
+        return
+    }
+
+    if err != nil {
+        http.Error(w, "Decoding failed", http.StatusInternalServerError)
+        return
+    }
 
 headerless_message, passwordCheck, err := ParseMagicHeader(secretMessage)	
 if err != nil {

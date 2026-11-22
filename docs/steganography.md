@@ -1,9 +1,16 @@
-# What is steganograpgy?
+Stuff still needed to be written:
 
-Steganography is the practice of concealing a secret message, file, or image within another ordinary, non-secret file (known as the "cover" file). 
+-Write something about jpeg steg 
+-Huffman coding??
+-magic header??
+
+
+# What is steganography?
+
+Steganography is the practice of concealing a secret message, file or image within another ordinary, non-secret file (known as the "cover" file). 
 
 * **Etymology:** The word comes from Greek origins meaning "covered writing."
-* **Core Concept:** Unlike encryption, which makes data unreadable, steganography hides the very *existence* of the secret communication. To an outside observer, the file looks completely normal (e.g., a standard photo, audio clip, or text file).
+* **Core Concept:** Unlike encryption, which makes data unreadable, steganography hides the very *existence* of the secret communication. To an outside observer, the file looks completely normal (e.g., a standard photo, audio clip or text file).
 * **Common Media Types:** 
   * **Images:** Hiding data in pixel color values (Least Significant Bit).
   * **Audio:** Embedding frequencies or silent gaps with hidden data.
@@ -34,8 +41,6 @@ The Least Significant Bit (LSB) technique is one of the most common and simplest
   2. The algorithm replaces the LSBs of the cover image's pixels with the bits of the secret message.
   3. The resulting image looks identical to the original, but now carries hidden payload data.
 
-I used LSB matching technique, since it's bit more undetectable comparing to lsb mitigation technique...
-
 ---
 
 ## Steganography vs Encryption? What's the Difference?
@@ -50,33 +55,173 @@ While both are methods of protecting information, they serve fundamentally diffe
 | **Analogy** | Writing a secret message in invisible ink inside a grocery list. | Writing a letter in a complex, unbreakable secret code. |
 
 
-> **Pro-Tip:** In high-security scenarios, users often combine both—they **encrypt** the message first so it's unreadable, and then **steganographically hide** the encrypted file inside an image so no one even knows it's there!
+> **Pro-Tip:** In high-security scenarios, users often combine both—they **encrypt** the message first so it's unreadable and then **steganographically hide** the encrypted file inside an image so no one even knows it's there!
 
 ## Efficiency of Encoding & Decoding Algorithms
 
-In this project, the steganography implementation relies primarily on the **Least Significant Bit (LSB)** substitution technique combined with password-based encryption. Below is an analysis of the time and space complexity, as well as the practical performance of the encoding and decoding processes.
+The steganography implementation in this project uses two Least Significant Bit (LSB) techniques: **LSB Substitution** and **LSB Matching**. Both techniques embed encrypted message data into the RGB color channels of a PNG image. This section analyses their time and space complexity, as well as their practical performance.
 
-### 1. Time Complexity
-The time complexity for both encoding and decoding algorithms is **linear**, expressed as **$O(N)$**, where $N$ represents the total number of pixels (or color channels) in the cover image.
+---
 
-* **Encoding Efficiency:** 
-  The algorithm iterates through the pixels of the cover image to replace the least significant bits with the bits of the hidden message. Because it needs to visit a proportional number of pixels relative to the message size (or scan sequentially), the execution time scales linearly with the size of the image and the payload.
-* **Decoding Efficiency:** 
-  Similarly, the decoding process reads the LSBs from the image pixels. If a length header is used (indicating how many bytes to read), decoding stops as soon as the message is fully extracted, making it extremely fast - often completing in milliseconds for standard-sized web images.
+## 1. Time Complexity
 
-### 2. Space (Memory) Complexity
+The worst-case time complexity of both encoding algorithms is linear, expressed as $O(N)$, where $N$ represents the total number of pixels in the cover image.
 
-The space complexity is also **$O(N)$**, primarily driven by how the image is handled in memory.
+Each pixel contains three color channels (Red, Green & Blue) and the algorithms process these channels individually. Since the number of channels per pixel is constant, processing the entire image has linear complexity.
 
-* **RAM Usage:** The program must load the cover image into memory as a pixel matrix or array (using a library like Python's Pillow/PIL). For standard HD or 4K images, this requires a predictable and minimal amount of RAM.
-* **Payload Footprint:** The hidden message or encrypted ciphertext adds a negligible memory overhead since text and small files are orders of magnitude smaller than modern digital images.
+### LSB Matching Encoding (Default Method)
+The matching algorithm compares the existing least significant bit with the secret message bit. If they differ, the original channel value is modified by either $+1$ or $-1$. The direction of modification is selected using cryptographically secure random number generation. This introduces additional computational overhead compared with LSB Substitution.
 
-### 3. Practical Trade-offs & Performance Considerations
+### LSB Substitution Encoding (Extra Feature)
+The substitution algorithm directly replaces the least significant bit of each RGB channel using bitwise operations. This makes the encoding process computationally inexpensive, as each modification requires only basic bitwise operations.
 
-* **Lossless vs. Lossy Formats:** 
-  * *Lossless formats (like PNG)* preserve exact pixel values, making encoding and decoding 100% efficient and reliable. 
-  * *Lossy formats (like JPEG)* compress data by altering pixel values, which destroys LSB data and makes recovery impossible. Therefore, the choice of image format is critical for algorithmic success.
-* **Capacity Limits:** 
-  There is a direct trade-off between image dimensions and maximum hidden data capacity. While LSB is computationally efficient, hiding a file that is too large for the cover image will either cause an index-out-of-range error or cause noticeable visual degradation (artifacts) in the image.
+### Decoding Efficiency
+Both LSB Substitution and LSB Matching use the same decoding implementation because both techniques store the secret message in the least significant bits of the RGB color channels.
+
+The decoder iterates through the image pixels, extracts the LSB from each RGB channel and reconstructs the original message byte by byte. It checks each reconstructed byte for a null terminator (`\x00`) and stops extracting data once the terminator is encountered.
+
+The decoding time complexity is $O(K)$, where $K$ represents the number of color channels examined before the message terminator is found. In the worst case, the decoder may need to examine the entire image, resulting in $O(N)$ time complexity, where $N$ represents the total number of pixels.
+
+### Decoding Memory Usage
+The decoder stores the extracted bits in a slice while simultaneously reconstructing individual bytes to check for the null terminator. Consequently, its memory usage is proportional to the number of extracted bits, giving it a space complexity of $O(K)$, where $K$ is the number of extracted bits. In the worst case, this becomes $O(N)$.
+
+---
+
+## 2. Space (Memory) Complexity
+
+The space complexity is $O(N + M)$, where:
+*   $N$ represents the total number of pixels in the image.
+*   $M$ represents the number of bits in the message being embedded.
+
+Since the message cannot exceed the image's embedding capacity, the overall space complexity can be expressed as $O(N)$.
+
+### Image Processing
+The implementation uses Go's `image.NRGBA` representation to process individual color channels. When necessary, the original image is converted into this format. A separate output image is also allocated to store the modified pixel values.
+
+Consequently, memory usage is primarily determined by the dimensions of the cover image, as multiple image representations and the resulting PNG buffer may temporarily exist in memory.
+
+### Payload Footprint
+The message is converted into a slice of individual bits before embedding. This introduces additional memory usage proportional to the message length. A null terminator is also appended to identify the end of the embedded message.
+
+---
+
+## 3. Practical Trade-offs & Performance Considerations
+
+### LSB Matching vs. LSB Substitution
+LSB Substitution offers lower computational overhead because it directly modifies the least significant bit using bitwise operations. LSB Matching requires additional random number generation and modifies pixel values by either increasing or decreasing them by one.
+
+Although both techniques have the same asymptotic time complexity, their computational costs differ.
+
+### Lossless vs. Lossy Formats
+The implementation uses PNG images, which employ lossless compression. This preserves the modified RGB channel values and allows the embedded message to be recovered reliably.
+
+Lossy formats such as JPEG alter pixel values during compression, potentially destroying the embedded information. Therefore, maintaining the image in a lossless format is essential for reliable decoding.
+
+### JPEG 
+
+However, the program does have jpeg steg....
+
+### Capacity Limits
+The implementation embeds one bit into each RGB color channel, providing a theoretical capacity of three bits per pixel.
+
+The maximum embedding capacity is therefore:
+
+$$\text{Capacity} = \frac{3 \times W \times H}{8}$$
+
+Where:
+*   $W$ represents image width.
+*   $H$ represents image height.
+*   The result is expressed in bytes.
+
+The null terminator also occupies eight bits of this capacity. If the message exceeds the available capacity, the encoding functions return an error rather than producing a valid encoded image.
+
+### Visual Quality
+LSB Substitution changes a channel value by at most one, while LSB Matching also changes channel values by at most one. Consequently, both methods introduce relatively small individual pixel modifications.
+
+However, the visual and statistical effects of these modifications can differ, particularly when considering the detectability of hidden information.
 
 ## What password-based encryption method I used?
+
+The project uses a combination of Argon2id and ChaCha20-Poly1305 to securely encrypt and decrypt the hidden message. This approach ensures that the message cannot be read without the correct password and provides protection against unauthorized modification of the encrypted data.
+
+### 1. Encryption Algorithms Used
+Two cryptographic algorithms are used together, each serving a different purpose.
+
+**Argon2 – Password-Based Key Derivation**
+
+Argon2 is a password-based key derivation function (KDF). Its purpose is to transform a user-provided password into a cryptographic key suitable for encryption.
+
+Instead of using the password directly as an encryption key, Argon2 processes it together with a randomly generated salt to derive a secure encryption key.
+
+The salt ensures that identical passwords produce different derived keys, even when the same password is used multiple times. It also protects against precomputed password attacks, such as rainbow tables.
+
+Argon2 is intentionally computationally expensive and memory-intensive, making password-guessing attacks more difficult.
+
+**ChaCha20-Poly1305 – Authenticated Encryption**
+
+ChaCha20-Poly1305 is an authenticated encryption algorithm with associated data (AEAD).
+
+It combines two cryptographic components:
+
+* **ChaCha20:** A stream cipher that encrypts the original message, making its contents unreadable without the correct encryption key.
+* **Poly1305:** A message authentication mechanism that generates an authentication tag to verify that the encrypted data has not been modified.
+
+Together, they provide both confidentiality and integrity. This means that the message remains secret and any unauthorized modification of the ciphertext can be detected during decryption.
+
+### 2. How the Password Is Incorporated
+
+When a user provides a password, it is passed to Argon2 together with a randomly generated salt. Argon2 derives a cryptographic key from these inputs.
+
+The derived key is then used by ChaCha20-Poly1305 to encrypt the original message.
+
+The encryption process can be summarized as follows:
+
+1. The user provides a password.
+2. A cryptographically secure random salt is generated.
+3. Argon2 combines the password and salt to derive an encryption key.
+A unique, randomly generated Initialization Vector (IV), also called a nonce, is created for ChaCha20-Poly1305.
+4. ChaCha20-Poly1305 encrypts the original message using the derived key and nonce.
+5. Poly1305 generates an authentication tag to protect the integrity of the encrypted data.
+6. The resulting encrypted data is stored in the following format:
+
+**Salt || IV || Ciphertext || Authentication Tag**
+
+Where:
+
+* **Salt:** Used by Argon2 to derive the encryption key during decryption.
+* **IV (Nonce):** Required by ChaCha20-Poly1305 to reproduce the encryption operation during decryption. It is not secret, but must be unique for each encryption under the same key.
+* **Ciphertext:** The encrypted message, which cannot be understood without the correct key.
+* **Authentication Tag:** Used to verify the authenticity and integrity of the encrypted message.
+
+The salt, nonce, ciphertext and authentication tag do not need to be secret. Their purpose is to allow the correct decryption process while keeping the actual encryption key and password private.
+
+### 3. Decryption Process
+
+During decoding, the application extracts the encrypted data from the image and separates its components: the salt, IV, ciphertext and authentication tag.
+
+The decryption process follows these steps:
+
+1. The user provides the password used during encryption.
+2. The extracted salt and password are passed to Argon2 to derive the same encryption key.
+3. The IV, ciphertext, and authentication tag are supplied to ChaCha20-Poly1305.
+4. The algorithm verifies the authentication tag before accepting the decrypted message.
+5. If authentication succeeds, the original plaintext message is returned.
+6. If the password is incorrect or the encrypted data has been modified, authentication fails and decryption returns an error.
+
+This ensures that an incorrect password cannot successfully recover the original message and that unauthorized modifications to the encrypted data are detected.
+
+### 4. Why Argon2 and ChaCha20-Poly1305 Were Chosen
+
+The combination of Argon2 and ChaCha20-Poly1305 was selected because it provides a strong balance between security, performance, and simplicity.
+
+**Argon2** was chosen because it is specifically designed for password-based key derivation. Its memory-intensive design makes large-scale password guessing more expensive and provides better protection than directly using a password as an encryption key.
+
+**ChaCha20-Poly1305** was selected because it provides authenticated encryption, combining confidentiality and integrity within a single construction. It is also efficient in software implementations and does not require specialized hardware to achieve good performance.
+
+By combining these algorithms, the project ensures that:
+
+* The user's password is never used directly as the encryption key.
+* A randomly generated salt makes derived keys unique across encryptions.
+* The encrypted message remains confidential.
+* Unauthorized modifications to the ciphertext can be detected through authentication.
+* The original message can only be recovered when the correct password and intact encrypted data are provided.
