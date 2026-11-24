@@ -1,8 +1,9 @@
-package steg
+package wav
 
 import (
     "fmt"
     "strings"
+    "invisibits/internal/steg"
 )
 
 func DecodeMessageWAV(fileBytes []byte) (string, error) {
@@ -28,7 +29,7 @@ func DecodeMessageWAV(fileBytes []byte) (string, error) {
         bits = append(bits, byte(sample&1))
     }
 
-    message := bitsToString(bits)
+    message := steg.bitsToString(bits)
 
     // Find null terminator
     nullIndex := strings.IndexByte(message, '\x00')

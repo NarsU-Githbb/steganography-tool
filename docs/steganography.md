@@ -121,6 +121,23 @@ Lossy formats such as JPEG alter pixel values during compression, potentially de
 
 However, the program does have jpeg steg....
 
+[Cover Image] 
+      │
+      ▼
+1. Color Space & Blocking ──► Convert RGB to YCbCr & split into 8×8 pixel blocks
+      │
+      ▼
+2. Discrete Cosine Transform (DCT) ──► Turn 8×8 pixels into 8×8 frequency waves
+      │
+      ▼
+3. Quantization (LOSSY) ──► Divide by Quantization Table & round to integers
+      │
+      ▼
+4. ★ STEGANOGRAPHY EMBEDDING ★ ──► Modify LSBs of non-zero AC coefficients
+      │
+      ▼
+5. Entropy Coding (LOSSLESS) ──► Run-Length & Huffman encoding into final
+
 ### Capacity Limits
 The implementation embeds one bit into each RGB color channel, providing a theoretical capacity of three bits per pixel.
 

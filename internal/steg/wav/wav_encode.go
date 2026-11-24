@@ -1,4 +1,4 @@
-package steg 
+package wav 
 
 import (
 
@@ -6,13 +6,14 @@ import (
     "fmt"
     "math/big"
     "os"	
+	"invisibits/internal/steg"
 
 )
 
 func EncodeMessageWAV(inputPath string, message string) ([]byte, error) {
 
     message += "\x00"
-    bits := stringToBits(message)
+    bits := steg.stringToBits(message)
 
 	// Read WAV structured data using your parser
 	wavData, err := ReadWAVData(inputPath)
@@ -83,7 +84,7 @@ func EncodeMessageWAV(inputPath string, message string) ([]byte, error) {
 func EncodeMessageWAVSubs(inputPath string, message string) ([]byte, error) {
 
  message += "\x00"
-    bits := stringToBits(message)
+    bits := steg.stringToBits(message)
 
 	wavData, err := ReadWAVData(inputPath)
 	if err != nil {

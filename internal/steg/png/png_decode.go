@@ -1,4 +1,4 @@
-package steg
+package png
 
 import (
 "fmt"
@@ -6,6 +6,7 @@ import (
 	"image/color"
 	"image/png"
 	"os"
+	"invisibits/internal/steg"
 
 )
 
@@ -42,7 +43,7 @@ func DecodeMessagePNG(fileBytes []byte) (string, error) {
 				
 				if bitCount == 8 {
 					if currentByte == 0x00 {
-						return bitsToString(bits[:len(bits)-8]), nil
+						return steg.bitsToString(bits[:len(bits)-8]), nil
 					}
 					currentByte = 0
 					bitCount = 0

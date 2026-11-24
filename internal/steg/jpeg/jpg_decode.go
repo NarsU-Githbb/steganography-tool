@@ -1,4 +1,4 @@
-package steg
+package jpeg
 
 import (
 	"bytes"

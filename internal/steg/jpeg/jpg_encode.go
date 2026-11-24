@@ -1,9 +1,10 @@
-package steg
+package jpeg
 
 import (
 
     "fmt"
     "math"
+	"invisibits/internal/steg"
 )
 
 
@@ -75,17 +76,15 @@ func embedBitQuantized(coeff, delta float64, bit int) float64 {
 	}
 	return q * delta
 }
-
-
-
 // EncodeMessageJPEG embeds a text message into a JPEG and returns the encoded file bytes.
+
 func EncodeMessageJPEG(inputPath string, message string) ([]byte, error) {
 	jpegData, err := ReadJPEGData(inputPath)
 	if err != nil {
 		return nil, err
 	}
 
-	bits := stringToBits(message)
+	bits := steg.stringToBits(message)
 	if len(bits) > jpegData.JPEGCapacity() {
 		return nil, fmt.Errorf("message too large for JPEG image (need %d bits, have %d)", len(bits), jpegData.JPEGCapacity())
 	}

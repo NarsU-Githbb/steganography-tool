@@ -14,11 +14,13 @@ import (
 
 type LSBMethod struct {
 	UseSubstitutionFlag bool
+    UseCompressionFlag bool
 }
 
-func LSBm(method bool) *LSBMethod {
+func LSBm(method bool, compression bool) *LSBMethod {
 return &LSBMethod{
 	UseSubstitutionFlag: method,
+    UseCompressionFlag: compression,
     } 
 }
 
@@ -42,7 +44,7 @@ r.Body = http.MaxBytesReader(w, r.Body, 6<<20)
         defer r.MultipartForm.RemoveAll()
     }
 
-    file, fileHeader, err := r.FormFile("image")
+    file, fileHeader, err := r.FormFile("file")
     if err != nil {
         http.Error(w, "Failed to retrieve uploaded file",
             http.StatusBadRequest)
@@ -102,7 +104,15 @@ stegReadyMSG = msg
 
 }
 
-payload, err := AddMagicHeader(stegReadyMSG, passwordCheck)
+var compressed_msg string
+
+if m.UseCompressionFlag {
+compressed_msg = UseRLE(stegReadyMSG)  
+} else {
+ compressed_msg = stegReadyMSG   
+}
+
+payload, err := AddMagicHeader(compressed_msg, passwordCheck)
 
 if err != nil {
     http.Error(w, "Failed to construct payload",

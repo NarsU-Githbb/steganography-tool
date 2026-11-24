@@ -25,6 +25,8 @@ const downloadButton = document.querySelector(
     '#decode .panel .secondary-btn'
 );
 
+const analyzeBtn = document.getElementById('analyzeBtn');
+const zoomBtn = document.getElementById('zoomToggleBtn');
 
 //ENCODE EVENT LISTENER
 
@@ -223,3 +225,114 @@ downloadButton.addEventListener('click', (event) => {
 
 });
 
+//Histogram EVENT LISTENER
+
+//Holds the active Chart.js instance so it can be destroyed before drawing a new one.
+let histChart = null; 
+// Stores the JSON data received from the backend so the chart can be redrawn without re-uploading the file.
+let lastHistData = null;
+let isPairZoomed = false;
+
+const channelColors = [
+    'rgba(255, 99, 132, 0.7)',
+    'rgba(75, 192, 192, 0.7)',
+    'rgba(54, 162, 235, 0.7)'
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+    
+
+    if (analyzeBtn) {
+        analyzeBtn.addEventListener('click', handleHistogramAnalysis);
+    }
+
+    if (zoomBtn) {
+        zoomBtn.addEventListener('click', () => {
+            isPairZoomed = !isPairZoomed;
+            zoomBtn.textContent = isPairZoomed
+                ? '🔍 Show Full Range (0–255)'
+                : '🔍 Zoom Pairs (80–120)';
+            renderHistogramChart();
+        });
+    }
+});
+
+async function handleHistogramAnalysis() {
+    const fileInput = document.getElementById('detectFile');
+    const metaText = document.getElementById('histMeta');
+    const zoomBtn = document.getElementById('zoomToggleBtn');
+
+    if (!fileInput.files.length) {
+        metaText.textContent = '// Error: Please select a PNG, JPEG, or WAV file first.';
+        return;
+    }
+
+    const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+
+    metaText.textContent = '// Computing histogram...';
+
+    try {
+        const res = await fetch('/histogram', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!res.ok) {
+            const errMsg = await res.text();
+            metaText.textContent = `// Error: ${errMsg}`;
+            return;
+        }
+
+        lastHistData = await res.json();
+        isPairZoomed = false;
+        zoomBtn.style.display = 'inline-block';
+        zoomBtn.textContent = '🔍 Zoom Pairs (80–120)';
+        metaText.textContent = `// Format: ${lastHistData.file_type.toUpperCase()} | 256-Bin Distribution`;
+
+        renderHistogramChart();
+    } catch (err) {
+        metaText.textContent = `// Request failed: ${err.message}`;
+    }
+}
+
+function renderHistogramChart() {
+    if (!lastHistData) return;
+
+    const ctx = document.getElementById('histChart').getContext('2d');
+    if (histChart) histChart.destroy();
+
+    const start = isPairZoomed ? 80 : 0;
+    const end = isPairZoomed ? 120 : 256;
+    const labels = Array.from({ length: end - start }, (_, i) => start + i);
+
+    const datasets = lastHistData.labels.map((label, idx) => ({
+        label: label,
+        data: lastHistData.series[idx].slice(start, end),
+        backgroundColor: channelColors[idx % channelColors.length],
+        barPercentage: isPairZoomed ? 0.9 : 1.0,
+        categoryPercentage: 1.0
+    }));
+
+    histChart = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+            responsive: true,
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: isPairZoomed ? 'Zoomed Bins (Even/Odd Pairs)' : 'Value (0–255)'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Frequency'
+                    }
+                }
+            }
+        }
+    });
+}

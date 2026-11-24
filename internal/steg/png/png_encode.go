@@ -1,4 +1,4 @@
-package steg 
+package png 
 
 import (
 "fmt"
@@ -6,6 +6,7 @@ import (
 	"image/color"
 	"image/png"
 	"os"
+	"invisibits/internal/steg"
 
 )
 
@@ -20,7 +21,7 @@ func EncodeMessagePNG(inputPath string, message string) ([]byte, error) {
 	// Add a null terminator marker "\x00" (00000000) so the decoder knows where to stop
 
 	message += "\x00"
-	bits := stringToBits(message)
+	bits := steg.stringToBits(message)
 
 	ogFile, err := os.Open(inputPath)
 	if err != nil {
@@ -133,7 +134,7 @@ var buf bytes.Buffer
 
   func EncodeMessagePNGSubs(inputPath string, message string) ([]byte, error) {
 	message += "\x00"
-	bits := stringToBits(message)
+	bits := steg.stringToBits(message)
 
 	ogFile, err := os.Open(inputPath)
 	if err != nil {

@@ -1,6 +1,38 @@
-package steg 
+package jpeg 
 
 import "math"
+
+
+/*
+dct1D() transforms an array of 8 values into 8 frequency coefficients. 
+
+idct1D() converts 8 frequency coefficients back into 8 pixel values.
+
+dct2D() takes an existing 8×8 block and applies dct1D() to every row and then every column.
+
+idct2D() converts an 8×8 frequency matrix back into an 8×8 pixel block.
+
+so dct1D() transforms one row or column, dct2D() transforms one 8×8 block,
+and a separate image-processing function would apply dct2D() across the entire picture.
+
+A typical DCT workflow looks like this:
+
+1.Divide the image into 8×8 blocks
+Each block contains 64 pixel values.
+
+2. Apply the 2D DCT
+Convert each block from pixel values into frequency coefficients using your functions.
+
+3. Modify selected coefficients
+Encode message bits into selected frequency coefficients.
+
+4. Apply the inverse DCT
+Convert the modified frequency coefficients back into pixel values.
+
+5. Reconstruct the image
+Combine all the modified blocks into the resulting image.
+
+*/
 
 //dct1D() – Converts pixel values into frequency values
 

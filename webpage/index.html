@@ -148,7 +148,7 @@
 
         <div class="section-heading">
             <span class="number">03</span>
-            <h2>STEGANOGRAPHY DETECTOR</h2>
+            <h2>HISTOGRAM ANALYZER</h2>
             <span class="tag">ANALYSIS</span>
         </div>
 
@@ -162,20 +162,26 @@
 
                 <div class="upload-icon">⌕</div>
                 <h3>Analyze suspicious file</h3>
-                <p>Check for possible hidden data</p>
+                <p>Inspect pixel &amp; sample histograms (LSB Matching vs. Substitution)</p>
                 <small>PNG / JPG / JPEG / WAV — MAX 5MB</small>
             </div>
 
-            <button class="primary-btn">
+            <button class="primary-btn" id="analyzeBtn">
                 ⌕ ANALYZE FILE
             </button>
 
-            <div class="message-output">
-                <p>// Analysis results will appear here...</p>
+             <div class="message-output">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <p id="histMeta">// Analysis results will appear here...</p>
+                <button type="button" id="zoomToggleBtn" style="display: none;">
+                    🔍 Zoom Pairs (80–120)
+                </button>
             </div>
-
+            <canvas id="histChart" style="max-height: 320px;"></canvas>
         </div>
-    </section>
+
+    </div>
+</section>
 
 </main>
 
@@ -183,6 +189,7 @@
     <p>INVISIBITS | DIGITAL FORENSICS TOOLKIT</p>
     <small>HIDE IT. FIND IT. REVEAL IT.</small>
 </footer>
+<script src="https://jsdelivr.net"></script>
 <script src="script.js"></script> 
 </body>
 </html>
