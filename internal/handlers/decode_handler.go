@@ -110,7 +110,16 @@ TrueMessage = headerless_message
 
 }
 
+var finalMessage string
+
+if m.UseCompressionFlag {
+finalMessage = UseStaticDictionaryDecompression(trueMessage)  
+} else {
+ finalMessage = trueMessage   
+}
+
+
   w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-    w.Write([]byte(trueMessage))
+    w.Write([]byte(finalMessage))
 
 }

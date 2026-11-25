@@ -107,7 +107,7 @@ stegReadyMSG = msg
 var compressed_msg string
 
 if m.UseCompressionFlag {
-compressed_msg = UseRLE(stegReadyMSG)  
+compressed_msg = UseStaticDictionaryCompression(stegReadyMSG)  
 } else {
  compressed_msg = stegReadyMSG   
 }

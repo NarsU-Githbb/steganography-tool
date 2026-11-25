@@ -193,6 +193,31 @@ alert("Message successfully decoded!");
 
         });
 
+//TEXT COMPRESSION INFO
+
+async function showCompressionStats(message) {
+    const response = await fetch(
+        `/compression-stats?msg=${encodeURIComponent(message)}`
+    );
+
+    const stats = await response.json();
+
+    document.getElementById("original").textContent =
+        stats.originalSize + " bytes";
+
+    document.getElementById("compressed").textContent =
+        stats.compressedSize + " bytes";
+
+    document.getElementById("saved").textContent =
+        stats.bytesSaved + " bytes";
+
+    document.getElementById("savings").textContent =
+        stats.savingsPercent.toFixed(2) + "%";
+
+    document.getElementById("lossless").textContent =
+        stats.lossless ? "Yes ✓" : "No ✗";
+}
+
 // DOWNLOAD DECODED MESSAGE
 
 downloadButton.addEventListener('click', (event) => {

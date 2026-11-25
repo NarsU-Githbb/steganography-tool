@@ -34,6 +34,7 @@ mux.HandleFunc("/", handlers.ServePage)
 mux.HandleFunc("/encode", use_method.Encoding)
 mux.HandleFunc("/decode", use_method.Decoding)
 mux.HandleFunc("/histogram", detect_handler.histogram)
+http.HandleFunc("/compression-stats", CompressionStatsHandler)
 
 //mux.handler functions here
 
