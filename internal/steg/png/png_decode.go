@@ -1,18 +1,15 @@
 package png
 
 import (
-"fmt"
-	"image"
-	"image/color"
+	"bytes"
+	"errors"
 	"image/png"
-	"os"
 	"invisibits/internal/steg"
-
 )
 
 func DecodeMessagePNG(fileBytes []byte) (string, error) {
 
-	img, err := png.Decode(imageFile)
+	img, err := png.Decode(bytes.NewReader(fileBytes))
 	if err != nil {
 		return "", err
 	}
@@ -28,22 +25,22 @@ func DecodeMessagePNG(fileBytes []byte) (string, error) {
 			/* This gets the color information for the current pixel.*/
 			r, g, b, _ := img.At(x, y).RGBA()
 
-			/* We want an 8-bit color value (0–255).*/ 
+			/* We want an 8-bit color value (0–255).*/
 
 			channels := []byte{byte(r >> 8), byte(g >> 8), byte(b >> 8)}
 
 			for _, ch := range channels {
 				bit := ch & 1
 				bits = append(bits, bit)
-				
+
 				// Build bytes on the fly to check for null terminator "\x00"
 
 				currentByte = (currentByte << 1) | bit
 				bitCount++
-				
+
 				if bitCount == 8 {
 					if currentByte == 0x00 {
-						return steg.bitsToString(bits[:len(bits)-8]), nil
+						return steg.BitsToString(bits[:len(bits)-8]), nil
 					}
 					currentByte = 0
 					bitCount = 0
@@ -51,5 +48,5 @@ func DecodeMessagePNG(fileBytes []byte) (string, error) {
 			}
 		}
 	}
-	  return "", errors.New("message terminator not found")
+	return "", errors.New("message terminator not found")
 }

@@ -1,16 +1,20 @@
-package main
+package histogram
 
 import (
 	"bytes"
 	"image"
 	"image/color"
-	"image/png"
-	"math"
 )
 
-func buildImageHistogram(fileBytes []byte, fileType string) (HistogramResponse, error) {
+type HistogramResponse struct {
+	FileType string   `json:"file_type"`
+	Labels   []string `json:"labels"` // e.g. ["Red", "Green", "Blue"] or ["PCM Low-Byte"]
+	Series   [][]int  `json:"series"` // One 256-bin array per channel/series
+}
 
-	//"_" indicates as string & could be used for finding the filetype in some cases 
+func BuildImageHistogram(fileBytes []byte, fileType string) (HistogramResponse, error) {
+
+	//"_" indicates as string & could be used for finding the filetype in some cases
 	//it's not needed in this function tho
 
 	img, _, err := image.Decode(bytes.NewReader(fileBytes))

@@ -1,42 +1,36 @@
-package png 
+package png
 
 import (
-"fmt"
+	"bytes"
+	"crypto/rand"
+	"fmt"
 	"image"
-	"image/color"
 	"image/png"
-	"os"
 	"invisibits/internal/steg"
-
+	"math/big"
 )
 
-/* EncodeMessagedPNG hides a message to png using the LSB Matching (±1) or optionally the 
+/* EncodeMessagedPNG hides a message to png using the LSB Matching (±1) or optionally the
 LSB Substitution technique (if user uses secret flag in server startup).
 
 Use Transform Domain LSB (DCT Coefficient embedding) for jpeg files
 */
 
-func EncodeMessagePNG(inputPath string, message string) ([]byte, error) {
+func EncodeMessagePNG(inputPath []byte, message string) ([]byte, error) {
 
 	// Add a null terminator marker "\x00" (00000000) so the decoder knows where to stop
 
 	message += "\x00"
-	bits := steg.stringToBits(message)
+	bits := steg.StringToBits(message)
 
-	ogFile, err := os.Open(inputPath)
+	img, err := png.Decode(bytes.NewReader(inputPath))
 	if err != nil {
-		return err
-	}
-	defer ogFile.Close()
-
-	img, err := png.Decode(ogFile)
-	if err != nil {
-		return err
+		return nil, err
 	}
 
 	bounds := img.Bounds()
-	
-	/* Ensure we are working with standard un-premultiplied 8-bit NRGBA to prevent 
+
+	/* Ensure we are working with standard un-premultiplied 8-bit NRGBA to prevent
 	color drift */
 
 	var nrgbaImg *image.NRGBA
@@ -69,14 +63,14 @@ func EncodeMessagePNG(inputPath string, message string) ([]byte, error) {
 		if currentLSB != secretBit {
 			// Randomly decide to add 1 or subtract 1 to mask statistical footprint
 			n, _ := rand.Int(rand.Reader, big.NewInt(2))
-			
+
 			if n.Int64() == 0 {
 
 				if currentByte < 255 {
 					currentByte++
 
 				} else {
-					currentByte-- 
+					currentByte--
 				}
 
 			} else {
@@ -84,7 +78,7 @@ func EncodeMessagePNG(inputPath string, message string) ([]byte, error) {
 				if currentByte > 0 {
 					currentByte--
 				} else {
-					currentByte++ 
+					currentByte++
 				}
 			}
 		}
@@ -118,37 +112,29 @@ func EncodeMessagePNG(inputPath string, message string) ([]byte, error) {
 	}
 
 	if bitIndex < bitCount {
-		return fmt.Errorf("image is too small to hold the message")
+		return nil, fmt.Errorf("image is too small to hold the message")
 	}
 
-var buf bytes.Buffer
+	var buf bytes.Buffer
 	err = png.Encode(&buf, outImg)
 	if err != nil {
 		return nil, err
 	}
 
 	return buf.Bytes(), nil
-}	
+}
 
-
-
-  func EncodeMessagePNGSubs(inputPath string, message string) ([]byte, error) {
+func EncodeMessagePNGSubs(inputPath []byte, message string) ([]byte, error) {
 	message += "\x00"
-	bits := steg.stringToBits(message)
+	bits := steg.StringToBits(message)
 
-	ogFile, err := os.Open(inputPath)
-	if err != nil {
-		return nil, err
-	}
-	defer ogFile.Close()
-
-	img, err := png.Decode(ogFile)
+	img, err := png.Decode(bytes.NewReader(inputPath))
 	if err != nil {
 		return nil, err
 	}
 
 	bounds := img.Bounds()
-	
+
 	var nrgbaImg *image.NRGBA
 	if concrete, ok := img.(*image.NRGBA); ok {
 		nrgbaImg = concrete
@@ -175,17 +161,17 @@ var buf bytes.Buffer
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			c := nrgbaImg.NRGBAAt(x, y)
 
-			if bitIndex < bitCount { 
+			if bitIndex < bitCount {
 				c.R = replaceByte(c.R, bits[bitIndex])
-				bitIndex++ 
+				bitIndex++
 			}
-			if bitIndex < bitCount { 
+			if bitIndex < bitCount {
 				c.G = replaceByte(c.G, bits[bitIndex])
-				bitIndex++ 
+				bitIndex++
 			}
-			if bitIndex < bitCount { 
+			if bitIndex < bitCount {
 				c.B = replaceByte(c.B, bits[bitIndex])
-				bitIndex++ 
+				bitIndex++
 			}
 
 			outImg.SetNRGBA(x, y, c)
@@ -205,4 +191,3 @@ var buf bytes.Buffer
 
 	return buf.Bytes(), nil
 }
-

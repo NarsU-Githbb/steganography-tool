@@ -1,23 +1,20 @@
 package jpeg
 
 import (
-
-    "bytes"
-    "image"
-    "image/draw"
-    "image/jpeg"
-    "os"
+	"bytes"
+	"image"
+	"image/color"
+	"image/jpeg"
 )
-
 
 // JPEGData holds the decoded YCbCr planes and 8x8 block dimensions.
 
 /* YCbCr =
-• Y′ (Luma): Represents brightness or grayscale detail derived from gamma-corrected 
+• Y′ (Luma): Represents brightness or grayscale detail derived from gamma-corrected
 red, green, and blue values.
 • Cb (Blue-difference chroma): Encodes how far the blue signal deviates from luma.
 • Cr (Red-difference chroma): Encodes how far the red signal deviates from luma.
-• Green reconstruction: Instead of a separate green channel, decoders calculate green from 
+• Green reconstruction: Instead of a separate green channel, decoders calculate green from
 luma and the Cb and Cr values.
 */
 
@@ -27,7 +24,7 @@ type JPEGData struct {
 	BlocksY int
 }
 
-// Capacity returns the maximum number of bits (1 bit per 8x8 block), 
+// Capacity returns the maximum number of bits (1 bit per 8x8 block),
 // minus the 32-bit length header.
 
 func (j *JPEGData) JPEGCapacity() int {
@@ -39,14 +36,9 @@ func (j *JPEGData) JPEGCapacity() int {
 }
 
 // ReadJPEGData opens a JPEG and ensures it is in mutable *image.YCbCr format.
-func ReadJPEGData(inputPath string) (*JPEGData, error) {
-	f, err := os.Open(inputPath)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
+func ReadJPEGData(inputPath []byte) (*JPEGData, error) {
 
-	src, err := jpeg.Decode(f)
+	src, err := jpeg.Decode(bytes.NewReader(inputPath))
 	if err != nil {
 		return nil, err
 	}
@@ -55,15 +47,28 @@ func ReadJPEGData(inputPath string) (*JPEGData, error) {
 	ycbcr, ok := src.(*image.YCbCr)
 
 	/*  Convert grayscale or other decoded models into YCbCr 4:4:4
-		
+
 	YCbCr 4:4:4 means no color compression (full resolution for every channel)
-		
+
 	draw.Draw copies the decoded pixels from src into that new ycbcr image buffer while
 	automatically converting the color format.*/
-		
+
 	if !ok {
 		ycbcr = image.NewYCbCr(bounds, image.YCbCrSubsampleRatio444)
-		draw.Draw(ycbcr, bounds, src, bounds.Min, draw.Src)
+
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+
+				c := color.YCbCrModel.Convert(src.At(x, y)).(color.YCbCr)
+
+				yOffset := ycbcr.YOffset(x, y)
+				cOffset := ycbcr.COffset(x, y)
+
+				ycbcr.Y[yOffset] = c.Y
+				ycbcr.Cb[cOffset] = c.Cb
+				ycbcr.Cr[cOffset] = c.Cr
+			}
+		}
 	}
 
 	return &JPEGData{
@@ -75,27 +80,41 @@ func ReadJPEGData(inputPath string) (*JPEGData, error) {
 
 func ReadJPEGDataBytes(fileBytes []byte) (*JPEGData, error) {
 
-      reader := bytes.NewReader(fileBytes)
+	reader := bytes.NewReader(fileBytes)
 
-    src, err := jpeg.Decode(reader)
-    if err != nil {
-        return nil, err
-    }
+	src, err := jpeg.Decode(reader)
+	if err != nil {
+		return nil, err
+	}
 
-    bounds := src.Bounds()
-    ycbcr, ok := src.(*image.YCbCr)
+	bounds := src.Bounds()
+	ycbcr, ok := src.(*image.YCbCr)
 
-    // Convert other decoded color models into YCbCr 4:4:4.
-    if !ok {
-        ycbcr = image.NewYCbCr(bounds, image.YCbCrSubsampleRatio444)
-        draw.Draw(ycbcr, bounds, src, bounds.Min, draw.Src)
-    }
+	// Convert other decoded color models into YCbCr 4:4:4.
 
-    return &JPEGData{
-        Img:     ycbcr,
-        BlocksX: bounds.Dx() / blockSize,
-        BlocksY: bounds.Dy() / blockSize,
-    }, nil
+	if !ok {
+		ycbcr = image.NewYCbCr(bounds, image.YCbCrSubsampleRatio444)
+
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+
+				c := color.YCbCrModel.Convert(src.At(x, y)).(color.YCbCr)
+
+				yOffset := ycbcr.YOffset(x, y)
+				cOffset := ycbcr.COffset(x, y)
+
+				ycbcr.Y[yOffset] = c.Y
+				ycbcr.Cb[cOffset] = c.Cb
+				ycbcr.Cr[cOffset] = c.Cr
+			}
+		}
+	}
+
+	return &JPEGData{
+		Img:     ycbcr,
+		BlocksX: bounds.Dx() / blockSize,
+		BlocksY: bounds.Dy() / blockSize,
+	}, nil
 
 }
 
@@ -110,4 +129,3 @@ func WriteJPEGData(jpegData *JPEGData) ([]byte, error) {
 	}
 	return out.Bytes(), nil
 }
-

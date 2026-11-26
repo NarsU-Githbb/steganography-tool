@@ -30,7 +30,7 @@ const zoomBtn = document.getElementById('zoomToggleBtn');
 
 //ENCODE EVENT LISTENER
 
-encodeButton.addEventListener('submit', async (event) => {
+encodeButton.addEventListener('click', async (event) => {
     event.preventDefault();
 
     if (fileInputE.files.length === 0) {
@@ -42,6 +42,8 @@ encodeButton.addEventListener('submit', async (event) => {
         alert("Please enter a secret message!");
         return;
     }
+
+    await showCompressionStats(messageInput.value);
 
     const selectedFile = fileInputE.files[0];
 
@@ -103,7 +105,9 @@ it allows JavaScript to receive your encoded image as a file rather than as ordi
         link.click();
         link.remove();
 
-        URL.revokeObjectURL(downloadUrl);
+     setTimeout(() => {
+    URL.revokeObjectURL(downloadUrl);
+}, 1000);
 
         alert("Message successfully encoded!");
 

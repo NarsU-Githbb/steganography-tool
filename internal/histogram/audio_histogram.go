@@ -2,9 +2,11 @@ package histogram
 
 import (
 	"bytes"
+
+	"github.com/go-audio/wav"
 )
 
-func buildWavHistogram(fileBytes []byte) (HistogramResponse, error) {
+func BuildWavHistogram(fileBytes []byte) (HistogramResponse, error) {
 	decoder := wav.NewDecoder(bytes.NewReader(fileBytes))
 	buf, err := decoder.FullPCMBuffer()
 	if err != nil {
