@@ -22,8 +22,6 @@ type WavData struct {
 	DataSize      uint32
 }
 
-//steganography header size here (fix later if wrong)
-
 const HeaderBits = 32
 
 func (w *WavData) WavCapacity() int {
@@ -43,33 +41,31 @@ func (w *WavData) WavCapacity() int {
 	return usablePayload
 }
 
-/*something to fix maybe:
-
-Your calculations assume the types returned by the decoder are compatible with the fields
-in your struct. If necessary, use explicit conversions.*/
-
 func ReadWAVData(inputPath []byte) (*WavData, error) {
 
 	//decoder checks the WAV structure (that includes most of the wavdata info in the headerbits)
+
 	d := wav.NewDecoder(bytes.NewReader(inputPath))
 	if !d.IsValidFile() {
 		return nil, fmt.Errorf("invalid WAV file")
 	}
 
 	//This reads the WAV metadata.
+
 	d.ReadInfo()
 
 	if err := d.Err(); err != nil {
 		return nil, fmt.Errorf("reading WAV metadata: %w", err)
 	}
 
-	//this checks that the wav format is pcm
+	//This checks that the wav format is pcm
 
 	if d.WavAudioFormat != 1 {
 		return nil, fmt.Errorf("unsupported WAV format: %d", d.WavAudioFormat)
 	}
 
-	//this extracts the actual samples we are hiding the message to
+	//This extracts the actual samples we are hiding the message to
+
 	samples, err := d.FullPCMBuffer()
 	if err != nil {
 		return nil, fmt.Errorf("reading PCM samples: %w", err)
@@ -93,8 +89,6 @@ func ReadWAVData(inputPath []byte) (*WavData, error) {
 		DataSize:      uint32(d.PCMSize),
 	}, nil
 }
-
-//used for decoding
 
 func ReadWAVDataBytes(fileBytes []byte) (*WavData, error) {
 
@@ -138,7 +132,7 @@ func ReadWAVDataBytes(fileBytes []byte) (*WavData, error) {
 	}, nil
 }
 
-//embedding 1 bit per sample
+//Embedding 1 bit per sample
 
 func WriteWavData(w *WavData) ([]byte, error) {
 	if w == nil || w.Samples == nil {
@@ -154,9 +148,12 @@ func WriteWavData(w *WavData) ([]byte, error) {
 
 	tmpName := tmp.Name()
 
-	/*deletes the temporary file:
-	  This means your temporary file won't remain on the computer after the function finishes.
+	/*Deletes the temporary file:
+
+	This means your temporary file won't remain on the computer after the function
+	finishes.
 	*/
+
 	defer os.Remove(tmpName)
 	defer tmp.Close()
 

@@ -1,9 +1,11 @@
 package jpeg
 
 import (
-	"bytes"
+	"encoding/binary"
 	"errors"
-	    "math"
+	"fmt"
+	"invisibits/internal/steg"
+	"math"
 )
 
 //extractBitQuantized() – Retrieves a hidden bit
@@ -14,27 +16,37 @@ func extractBitQuantized(coeff, delta float64) int {
 }
 
 // DecodeMessageJPEG extracts a hidden message from a JPEG image.
+
 func DecodeMessageJPEG(fileBytes []byte) (string, error) {
 
 	// Read JPEG data
+
 	jpegData, err := ReadJPEGDataBytes(fileBytes)
 	if err != nil {
 		return "", err
 	}
 
 	bounds := jpegData.Img.Bounds()
+	const headerSize = 10
 
-	var message bytes.Buffer
+	requiredHeaderBits := headerSize * 8
+
+	var bits []byte
+	bits = make([]byte, 0, requiredHeaderBits)
+
 	var currentByte byte
 	var bitCount int
+	requiredBytes := 0
 
 	// Iterate through 8x8 luminance blocks
+
 	for by := 0; by < jpegData.BlocksY; by++ {
 		for bx := 0; bx < jpegData.BlocksX; bx++ {
 
 			var block [blockSize][blockSize]float64
 
-			// 3. Extract luminance values and level-shift
+			// Extract luminance values and level-shift
+
 			for r := 0; r < blockSize; r++ {
 				for c := 0; c < blockSize; c++ {
 
@@ -48,32 +60,51 @@ func DecodeMessageJPEG(fileBytes []byte) (string, error) {
 			}
 
 			// Apply forward DCT
+
 			coeffs := dct2D(block)
 
 			// Extract the embedded bit from the selected coefficient
+
 			bit := extractBitQuantized(
 				coeffs[embedRow][embedCol],
 				embedDelta,
 			)
 
-			// Reconstruct the original message bytes
+			bits = append(bits, byte(bit))
+
 			currentByte = (currentByte << 1) | byte(bit)
 			bitCount++
 
 			if bitCount == 8 {
 
-				// Check for null terminator
-				if currentByte == 0x00 {
-					return message.String(), nil
-				}
-
-				message.WriteByte(currentByte)
-
 				currentByte = 0
 				bitCount = 0
+
+				// Read the length after extracting the header.
+
+				if len(bits) == requiredHeaderBits {
+
+					header := steg.BitsToString(bits)
+
+					if header[:4] != "INVB" {
+						return "", fmt.Errorf("magic header not found")
+					}
+
+					messageLength := binary.BigEndian.Uint32(
+						[]byte(header[6:10]),
+					)
+
+					requiredBytes = headerSize + int(messageLength)
+				}
+
+				if requiredBytes > 0 &&
+					len(bits) == requiredBytes*8 {
+
+					return steg.BitsToString(bits), nil
+				}
 			}
 		}
 	}
 
-	return "", errors.New("message terminator not found")
+	return "", errors.New("incomplete payload or message exceeds JPEG capacity")
 }

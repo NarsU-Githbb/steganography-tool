@@ -1,25 +1,41 @@
 package payload
 
-//adds fingerprint that tells browser if the message is password encrypted
+import (
+	"encoding/binary"
+)
 
 func AddMagicHeader(message string, encrypted bool) (string, error) {
 
-    magic := "INVB"
-    version := byte(1)
+	magic := []byte("INVB")
+	version := byte(1)
 
-    var encryptionFlag byte
+	var encryptionFlag byte
 
-    if encrypted {
-        encryptionFlag = 1
-    }
+	if encrypted {
+		encryptionFlag = 1
+	}
 
-    header := []byte{
-        version,
-        encryptionFlag,
-    }
+	// Convert message to bytes
 
-    payload := append([]byte(magic), header...)
-    payload = append(payload, []byte(message)...)
+	messageBytes := []byte(message)
 
-    return string(payload), nil
+	// Create 10-byte header
+
+	header := make([]byte, 10)
+
+	copy(header[0:4], magic)
+
+	header[4] = version
+	header[5] = encryptionFlag
+
+	// Store message length as big-endian uint32
+
+	binary.BigEndian.PutUint32(
+		header[6:10],
+		uint32(len(messageBytes)),
+	)
+
+	payload := append(header, messageBytes...)
+
+	return string(payload), nil
 }

@@ -14,9 +14,6 @@ type HistogramResponse struct {
 
 func BuildImageHistogram(fileBytes []byte, fileType string) (HistogramResponse, error) {
 
-	//"_" indicates as string & could be used for finding the filetype in some cases
-	//it's not needed in this function tho
-
 	img, _, err := image.Decode(bytes.NewReader(fileBytes))
 	if err != nil {
 		return HistogramResponse{}, err

@@ -40,6 +40,7 @@ func (m *LSBMethod) Decoding(w http.ResponseWriter, r *http.Request) {
 	defer file.Close()
 
 	// Check file size (5MB maximum)
+
 	if fileHeader.Size > 5*1024*1024 {
 		http.Error(w, "File exceeds 5MB limit",
 			http.StatusBadRequest)
@@ -47,6 +48,7 @@ func (m *LSBMethod) Decoding(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Read file contents
+
 	fileBytes, err := io.ReadAll(file)
 	if err != nil {
 		http.Error(w, "Failed to read uploaded file",
@@ -55,6 +57,7 @@ func (m *LSBMethod) Decoding(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Identify file type
+
 	fileType, err := Validate(fileBytes)
 	if err != nil {
 		http.Error(w, "Unsupported file type", http.StatusBadRequest)
@@ -64,19 +67,39 @@ func (m *LSBMethod) Decoding(w http.ResponseWriter, r *http.Request) {
 	var secretMessage string
 	inputPassword := r.FormValue("password")
 
+	//guide to decode message function depending on filetype
+
 	switch fileType {
 
 	case "png":
 
 		secretMessage, err = png.DecodeMessagePNG(fileBytes)
 
+		// ABLE THE CODE BELOW FOR TEXT COMPRESSION TESTING:
+
+		/*if err == nil {
+			log.Printf("Extracted message size: %d bytes", len(secretMessage))
+		} */
+
 	case "jpeg":
 
 		secretMessage, err = jpeg.DecodeMessageJPEG(fileBytes)
 
+		// ABLE THE CODE BELOW FOR TEXT COMPRESSION TESTING:
+
+		/*if err == nil {
+			log.Printf("Extracted message size: %d bytes", len(secretMessage))
+		} */
+
 	case "wav":
 
 		secretMessage, err = wav.DecodeMessageWAV(fileBytes)
+
+		// ABLE THE CODE BELOW FOR TEXT COMPRESSION TESTING:
+
+		/*if err == nil {
+			log.Printf("Extracted message size: %d bytes", len(secretMessage))
+		} */
 
 	default:
 		http.Error(w, "Unsupported file type", http.StatusBadRequest)
@@ -88,13 +111,18 @@ func (m *LSBMethod) Decoding(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	//Check the magic header
+
 	headerless_message, passwordCheck, err := payload.ParseMagicHeader(secretMessage)
 	if err != nil {
 		http.Error(w, "Magic Header not found or missing!", http.StatusInternalServerError)
 		return
 	}
+
 	var trueMessage string
-	// Decrypt if password protection was enabled
+
+	// Decrypt message if password protection was enabled
+
 	if passwordCheck == true {
 		if inputPassword == "" {
 			http.Error(w, "Password is required", http.StatusBadRequest)
@@ -114,6 +142,8 @@ func (m *LSBMethod) Decoding(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var finalMessage string
+
+	//Decompress text if text compression was used (& flag abled)
 
 	if m.UseCompressionFlag {
 		finalMessage = compression.UseStaticDictionaryDecompression(trueMessage)

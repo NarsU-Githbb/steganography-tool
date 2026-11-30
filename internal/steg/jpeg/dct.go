@@ -1,10 +1,9 @@
-package jpeg 
+package jpeg
 
 import "math"
 
-
 /*
-dct1D() transforms an array of 8 values into 8 frequency coefficients. 
+dct1D() transforms an array of 8 values into 8 frequency coefficients.
 
 idct1D() converts 8 frequency coefficients back into 8 pixel values.
 
@@ -34,9 +33,9 @@ Combine all the modified blocks into the resulting image.
 
 */
 
-//dct1D() – Converts pixel values into frequency values
-
 const blockSize = 8
+
+//dct1D() – Converts pixel values into frequency values
 
 func dct1D(in [blockSize]float64) [blockSize]float64 {
 	var out [blockSize]float64

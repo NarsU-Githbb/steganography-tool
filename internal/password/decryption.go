@@ -9,7 +9,6 @@ import (
 
 func parsePayload(msg string, password string) ([]byte, error) {
 
-	//might not be needed if steg / decode goes ahead first
 	decodedPayload, err := base64.StdEncoding.DecodeString(msg)
 	if err != nil {
 		return nil, err
@@ -35,6 +34,7 @@ func parsePayload(msg string, password string) ([]byte, error) {
 	}
 
 	// Automatically splits and verifies the 16-byte Poly1305 tag at the end
+
 	plaintext, err := cipher.Open(nil, iv, ciphertextWithTag, nil)
 	if err != nil {
 		return nil, err

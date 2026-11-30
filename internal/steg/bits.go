@@ -20,7 +20,7 @@ func StringToBits(s string) []byte {
 func BitsToString(bits []byte) string {
 	var bytes []byte
 
-	/* adds 8 to index every loop, because it takes 8 bits to reconstruct
+	/* Adds 8 to index every loop, because it takes 8 bits to reconstruct
 	a single character. */
 
 	for i := 0; i < len(bits); i += 8 {

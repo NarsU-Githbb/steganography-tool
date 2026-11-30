@@ -1,13 +1,6 @@
-Stuff still needed to be written:
+# What is Steganography?
 
--Write something about jpeg steg 
--Huffman coding??
--magic header??
-
-
-# What is steganography?
-
-Steganography is the practice of concealing a secret message, file or image within another ordinary, non-secret file (known as the "cover" file). 
+Steganography is the practice of concealing a secret message, file or image within another ordinary, non-secret file (known as the "cover" or "carrier" file). 
 
 * **Etymology:** The word comes from Greek origins meaning "covered writing."
 * **Core Concept:** Unlike encryption, which makes data unreadable, steganography hides the very *existence* of the secret communication. To an outside observer, the file looks completely normal (e.g., a standard photo, audio clip or text file).
@@ -15,8 +8,6 @@ Steganography is the practice of concealing a secret message, file or image with
   * **Images:** Hiding data in pixel color values (Least Significant Bit).
   * **Audio:** Embedding frequencies or silent gaps with hidden data.
   * **Video & Text:** Modifying frame timing or hidden whitespace.
-
----
 
 ## What is it's relation to digital forensics? 
 
@@ -27,21 +18,6 @@ Digital forensics plays a crucial role in detecting and analyzing steganography,
   * **Statistical Analysis:** Checking files for anomalies in data distribution, noise, or entropy (randomness) that wouldn't normally appear in a standard photo or audio file.
   * **Visual Inspection:** Using tools to amplify certain color channels or contrast to reveal hidden watermarks or artifacts.
   * **Hash Comparison:** Comparing file signatures and metadata against known original versions.
-
----
-
-## What LSB (Least Significant Bit) techinique? 
-
-The Least Significant Bit (LSB) technique is one of the most common and simplest methods used for image steganography.
-
-* **How it Works:** In digital images, every pixel is made up of color channels (like Red, Green, and Blue), usually represented by 8 bits (e.g., binary `11010101`). 
-* **The "Least Significant" Bit:** The rightmost bit has the smallest value impact on the overall pixel color. Changing the LSB from a `0` to a `1` changes the color shade so slightly that the human eye cannot detect the difference.
-* **Process:** 
-  1. The secret message is converted into binary.
-  2. The algorithm replaces the LSBs of the cover image's pixels with the bits of the secret message.
-  3. The resulting image looks identical to the original, but now carries hidden payload data.
-
----
 
 ## Steganography vs Encryption? What's the Difference?
 
@@ -55,15 +31,59 @@ While both are methods of protecting information, they serve fundamentally diffe
 | **Analogy** | Writing a secret message in invisible ink inside a grocery list. | Writing a letter in a complex, unbreakable secret code. |
 
 
-> **Pro-Tip:** In high-security scenarios, users often combine both—they **encrypt** the message first so it's unreadable and then **steganographically hide** the encrypted file inside an image so no one even knows it's there!
+> **Pro-Tip:** In high-security scenarios, users often combine both. They **encrypt** the message first so it's unreadable and then **steganographically hide** the encrypted file inside an image so no one even knows it's there!
+
+## What is a LSB (Least Significant Bit) techinique? 
+
+The Least Significant Bit (LSB) technique is one of the most common and simplest methods used for image steganography.
+
+* **How it Works:** In digital images, every pixel is made up of color channels (like Red, Green, and Blue), usually represented by 8 bits (e.g., binary `11010101`). 
+* **The "Least Significant" Bit:** The rightmost bit has the smallest value impact on the overall pixel color. Changing the LSB from a `0` to a `1` changes the color shade so slightly that the human eye cannot detect the difference.
+* **Process:** 
+  1. The secret message is converted into binary.
+  2. The algorithm replaces the LSBs of the cover image's pixels with the bits of the secret message.
+  3. The resulting image looks identical to the original, but now carries hidden payload data.
+
+
+## What is the magic header?
+
+The magic header is a 10-byte prefix that helps the program identify the payload, determine how to process it & know when to stop decoding. The actual message payload begins immediately after the header at byte position 10.
+
+### 1. Magic identifier
+
+* **Position:** 0–3
+* **Size:** 4 bytes
+* **Content:** `"INVB"` (ASCII: `0x49 0x4E 0x56 0x42`)
+* **Purpose:** Identifies the payload as belonging to this tool.
+
+
+### 2. Format version
+
+* **Position:** 4
+* **Size:** 1 byte
+* **Content:** `0x01` (unsigned 8-bit integer)
+* **Purpose:** Allows backward-compatible changes to the payload format in future versions.
+
+
+### 3. Encryption flag
+
+* **Position:** 5
+* **Size:** 1 byte
+* **Content:** `0x00` (unencrypted) or `0x01` (password-encrypted)
+* **Purpose:** Indicates whether the payload requires decryption before reading.
+
+### 4. Message length
+
+* **Position:** 6–9
+* **Size:** 4 bytes
+* **Content:** Big-endian unsigned 32-bit integer (`uint32`)
+* **Purpose:** Stores the length of the payload in bytes following the header.
 
 ## Efficiency of Encoding & Decoding Algorithms
 
 The steganography implementation in this project uses two Least Significant Bit (LSB) techniques: **LSB Substitution** and **LSB Matching**. Both techniques embed encrypted message data into the RGB color channels of a PNG image. This section analyses their time and space complexity, as well as their practical performance.
 
----
-
-## 1. Time Complexity
+## Time Complexity
 
 The worst-case time complexity of both encoding algorithms is linear, expressed as $O(N)$, where $N$ represents the total number of pixels in the cover image.
 
@@ -78,16 +98,14 @@ The substitution algorithm directly replaces the least significant bit of each R
 ### Decoding Efficiency
 Both LSB Substitution and LSB Matching use the same decoding implementation because both techniques store the secret message in the least significant bits of the RGB color channels.
 
-The decoder iterates through the image pixels, extracts the LSB from each RGB channel and reconstructs the original message byte by byte. It checks each reconstructed byte for a null terminator (`\x00`) and stops extracting data once the terminator is encountered.
+The decoder iterates through the image pixels, extracts the LSB from each RGB channel and reconstructs the original message byte by byte. It checks each reconstructed byte for a the magic header and stops extracting data once the header has been encountered.
 
 The decoding time complexity is $O(K)$, where $K$ represents the number of color channels examined before the message terminator is found. In the worst case, the decoder may need to examine the entire image, resulting in $O(N)$ time complexity, where $N$ represents the total number of pixels.
 
 ### Decoding Memory Usage
 The decoder stores the extracted bits in a slice while simultaneously reconstructing individual bytes to check for the null terminator. Consequently, its memory usage is proportional to the number of extracted bits, giving it a space complexity of $O(K)$, where $K$ is the number of extracted bits. In the worst case, this becomes $O(N)$.
 
----
-
-## 2. Space (Memory) Complexity
+## Space (Memory) Complexity
 
 The space complexity is $O(N + M)$, where:
 *   $N$ represents the total number of pixels in the image.
@@ -96,49 +114,13 @@ The space complexity is $O(N + M)$, where:
 Since the message cannot exceed the image's embedding capacity, the overall space complexity can be expressed as $O(N)$.
 
 ### Image Processing
+
 The implementation uses Go's `image.NRGBA` representation to process individual color channels. When necessary, the original image is converted into this format. A separate output image is also allocated to store the modified pixel values.
 
 Consequently, memory usage is primarily determined by the dimensions of the cover image, as multiple image representations and the resulting PNG buffer may temporarily exist in memory.
 
-### Payload Footprint
-The message is converted into a slice of individual bits before embedding. This introduces additional memory usage proportional to the message length. A null terminator is also appended to identify the end of the embedded message.
+### PNG Capacity Limits
 
----
-
-## 3. Practical Trade-offs & Performance Considerations
-
-### LSB Matching vs. LSB Substitution
-LSB Substitution offers lower computational overhead because it directly modifies the least significant bit using bitwise operations. LSB Matching requires additional random number generation and modifies pixel values by either increasing or decreasing them by one.
-
-Although both techniques have the same asymptotic time complexity, their computational costs differ.
-
-### Lossless vs. Lossy Formats
-The implementation uses PNG images, which employ lossless compression. This preserves the modified RGB channel values and allows the embedded message to be recovered reliably.
-
-Lossy formats such as JPEG alter pixel values during compression, potentially destroying the embedded information. Therefore, maintaining the image in a lossless format is essential for reliable decoding.
-
-### JPEG 
-
-However, the program does have jpeg steg....
-
-[Cover Image] 
-      │
-      ▼
-1. Color Space & Blocking ──► Convert RGB to YCbCr & split into 8×8 pixel blocks
-      │
-      ▼
-2. Discrete Cosine Transform (DCT) ──► Turn 8×8 pixels into 8×8 frequency waves
-      │
-      ▼
-3. Quantization (LOSSY) ──► Divide by Quantization Table & round to integers
-      │
-      ▼
-4. ★ STEGANOGRAPHY EMBEDDING ★ ──► Modify LSBs of non-zero AC coefficients
-      │
-      ▼
-5. Entropy Coding (LOSSLESS) ──► Run-Length & Huffman encoding into final
-
-### Capacity Limits
 The implementation embeds one bit into each RGB color channel, providing a theoretical capacity of three bits per pixel.
 
 The maximum embedding capacity is therefore:
@@ -150,95 +132,93 @@ Where:
 *   $H$ represents image height.
 *   The result is expressed in bytes.
 
-The null terminator also occupies eight bits of this capacity. If the message exceeds the available capacity, the encoding functions return an error rather than producing a valid encoded image.
+The magic header also occupies ten bits of this capacity. If the message exceeds the available capacity, the encoding functions return an error rather than producing a valid encoded image.
 
-### Visual Quality
-LSB Substitution changes a channel value by at most one, while LSB Matching also changes channel values by at most one. Consequently, both methods introduce relatively small individual pixel modifications.
+### JPEG Steganography
 
-However, the visual and statistical effects of these modifications can differ, particularly when considering the detectability of hidden information.
+The Project also supports hiding messages inside JPEG images. Unlike PNG steganography, which directly modifies RGB colour channels, JPEG steganography operates on the frequency coefficients generated during JPEG compression.
 
-## What password-based encryption method I used?
+JPEG uses a compression process based on the Discrete Cosine Transform (DCT). This transforms image data into frequency information, allowing the compression algorithm to discard less important visual details.
 
-The project uses a combination of Argon2id and ChaCha20-Poly1305 to securely encrypt and decrypt the hidden message. This approach ensures that the message cannot be read without the correct password and provides protection against unauthorized modification of the encrypted data.
+The implementation takes advantage of this process by embedding secret message bits into the least significant bits of non-zero AC coefficients.
 
-### 1. Encryption Algorithms Used
-Two cryptographic algorithms are used together, each serving a different purpose.
+### JPEG Processing Pipeline
 
-**Argon2 – Password-Based Key Derivation**
+The embedding process follows these stages:
 
-Argon2 is a password-based key derivation function (KDF). Its purpose is to transform a user-provided password into a cryptographic key suitable for encryption.
+1. **Colour Space Conversion & Blocking:** The original RGB image is converted into the YCbCr colour space and divided into individual 8×8 pixel blocks.
 
-Instead of using the password directly as an encryption key, Argon2 processes it together with a randomly generated salt to derive a secure encryption key.
+2. **Discrete Cosine Transform (DCT):** Each 8×8 block is transformed into frequency coefficients, representing different levels of image detail.
 
-The salt ensures that identical passwords produce different derived keys, even when the same password is used multiple times. It also protects against precomputed password attacks, such as rainbow tables.
+3. **Quantization:** The frequency coefficients are divided by a quantization table and rounded to integer values. This is the lossy stage of JPEG compression, where less visually significant information is discarded.
 
-Argon2 is intentionally computationally expensive and memory-intensive, making password-guessing attacks more difficult.
+4. **Steganography Embedding:** The least significant bits of selected non-zero AC coefficients are modified to store the secret message.
 
-**ChaCha20-Poly1305 – Authenticated Encryption**
+### Why Non-Zero AC Coefficients?
 
-ChaCha20-Poly1305 is an authenticated encryption algorithm with associated data (AEAD).
+JPEG coefficients represent different frequency components within an image block.
 
-It combines two cryptographic components:
+- **DC coefficients:** Represent the average intensity of an 8×8 block.
+- **AC coefficients:** Represent variations and details within the block.
 
-* **ChaCha20:** A stream cipher that encrypts the original message, making its contents unreadable without the correct encryption key.
-* **Poly1305:** A message authentication mechanism that generates an authentication tag to verify that the encrypted data has not been modified.
+The implementation modifies the least significant bits of non-zero AC coefficients rather than directly modifying pixel colour values.
 
-Together, they provide both confidentiality and integrity. This means that the message remains secret and any unauthorized modification of the ciphertext can be detected during decryption.
+This allows hidden information to be embedded within the JPEG frequency domain while avoiding modifications to the DC coefficients.
 
-### 2. How the Password Is Incorporated
+### JPEG vs PNG Steganography
 
-When a user provides a password, it is passed to Argon2 together with a randomly generated salt. Argon2 derives a cryptographic key from these inputs.
+The two approaches differ in how and where secret information is embedded.
 
-The derived key is then used by ChaCha20-Poly1305 to encrypt the original message.
+| Feature | PNG Steganography | JPEG Steganography |
+|---|---|---|
+| Embedding domain | Spatial domain | Frequency domain |
+| Data representation | RGB colour channels | DCT coefficients |
+| Embedding method | LSB Substitution / Matching | LSB modification of non-zero AC coefficients |
+| Compression | Lossless | Lossy |
+| Main advantage | Reliable extraction without pixel loss | Works directly within JPEG frequency coefficients |
 
-The encryption process can be summarized as follows:
+An important distinction is that JPEG is a lossy format. Recompressing a JPEG image can modify its quantised DCT coefficients and potentially destroy embedded information.
 
-1. The user provides a password.
-2. A cryptographically secure random salt is generated.
-3. Argon2 combines the password and salt to derive an encryption key.
-A unique, randomly generated Initialization Vector (IV), also called a nonce, is created for ChaCha20-Poly1305.
-4. ChaCha20-Poly1305 encrypts the original message using the derived key and nonce.
-5. Poly1305 generates an authentication tag to protect the integrity of the encrypted data.
-6. The resulting encrypted data is stored in the following format:
+Therefore, the JPEG embedding process must preserve the modified coefficients when producing the final image.
 
-**Salt || IV || Ciphertext || Authentication Tag**
+## WAV Steganography
 
-Where:
+In addition to image-based steganography, the project supports hiding secret messages inside WAV audio files. Unlike PNG and JPEG steganography, which operate on image pixels or frequency coefficients, WAV steganography embeds information within digital audio samples. 
 
-* **Salt:** Used by Argon2 to derive the encryption key during decryption.
-* **IV (Nonce):** Required by ChaCha20-Poly1305 to reproduce the encryption operation during decryption. It is not secret, but must be unique for each encryption under the same key.
-* **Ciphertext:** The encrypted message, which cannot be understood without the correct key.
-* **Authentication Tag:** Used to verify the authenticity and integrity of the encrypted message.
+WAV files commonly store uncompressed audio using **Pulse Code Modulation (PCM)**. Each audio sample represents the amplitude of the sound at a particular moment and is typically stored using 16 or 24 bits. The WAV steganography implementation in this program **ONLY** supports 16-bit PCM WAV files.
 
-The salt, nonce, ciphertext and authentication tag do not need to be secret. Their purpose is to allow the correct decryption process while keeping the actual encryption key and password private.
+### How WAV LSB Steganography Works
 
-### 3. Decryption Process
+The implementation uses the **Least Significant Bit (LSB)** technique to embed secret message data into audio samples. The embedding process works as follows:
 
-During decoding, the application extracts the encrypted data from the image and separates its components: the salt, IV, ciphertext and authentication tag.
+1. **Audio Processing:** The WAV file is loaded and its audio sample data is accessed.
+2. **Message Conversion:** The secret message, including the magic header, is converted into binary.
+3. **Bit Embedding:** The least significant bit of each audio sample is replaced with a corresponding message bit.
+4. **Audio Reconstruction:** The modified samples are written into a new WAV file.
 
-The decryption process follows these steps:
 
-1. The user provides the password used during encryption.
-2. The extracted salt and password are passed to Argon2 to derive the same encryption key.
-3. The IV, ciphertext, and authentication tag are supplied to ChaCha20-Poly1305.
-4. The algorithm verifies the authentication tag before accepting the decrypted message.
-5. If authentication succeeds, the original plaintext message is returned.
-6. If the password is incorrect or the encrypted data has been modified, authentication fails and decryption returns an error.
+### Decoding
 
-This ensures that an incorrect password cannot successfully recover the original message and that unauthorized modifications to the encrypted data are detected.
+Decoding follows the reverse process:
+* The program reads the audio samples, extracts their least significant bits, and reconstructs the original embedded bytes.
+* The decoder validates the magic header and uses the stored payload length to determine how many bytes to extract.
 
-### 4. Why Argon2 and ChaCha20-Poly1305 Were Chosen
+### Performance and Audio Quality
 
-The combination of Argon2 and ChaCha20-Poly1305 was selected because it provides a strong balance between security, performance, and simplicity.
+WAV LSB steganography has a time complexity of $O(S)$, where $S$ represents the number of audio samples processed. Its embedding capacity depends on the number of available samples and the number of bits modified per sample. 
 
-**Argon2** was chosen because it is specifically designed for password-based key derivation. Its memory-intensive design makes large-scale password guessing more expensive and provides better protection than directly using a password as an encryption key.
+When one bit is embedded per sample, the theoretical capacity is:
 
-**ChaCha20-Poly1305** was selected because it provides authenticated encryption, combining confidentiality and integrity within a single construction. It is also efficient in software implementations and does not require specialized hardware to achieve good performance.
+$$\text{Capacity} = \frac{S}{8}$$
 
-By combining these algorithms, the project ensures that:
+Where $S$ is the number of audio samples and the result is expressed in bytes.
 
-* The user's password is never used directly as the encryption key.
-* A randomly generated salt makes derived keys unique across encryptions.
-* The encrypted message remains confidential.
-* Unauthorized modifications to the ciphertext can be detected through authentication.
-* The original message can only be recovered when the correct password and intact encrypted data are provided.
+Modifying only the least significant bit introduces minimal changes to individual sample amplitudes. However, embedding large amounts of data can introduce detectable statistical patterns, even when the modifications are not perceptible to human listeners.
+
+> **Important Limitation:** WAV LSB steganography is sensitive to audio processing. Operations such as resampling, changing bit depth, normalization, or lossy compression can modify the audio samples and destroy the hidden information.
+
+## Histogram Analyzer
+
+The program also features a histogram analyzer that visualises the distribution of pixel intensity values across an image's colour channels (Red, Green, and Blue) or sample amplitude values across audio channels (such as WAV files). This allows users to inspect an image's colour distribution or an audio file's amplitude profile to identify potential anomalies or unusual patterns. 
+
+The histogram is also useful when analysing steganographic modifications, as embedding hidden data may introduce subtle changes to pixel values or audio samples that are not necessarily visible to the human eye or audible to the human ear.

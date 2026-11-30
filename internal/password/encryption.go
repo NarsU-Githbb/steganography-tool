@@ -50,15 +50,6 @@ func EncryptionKey(password string, salt []byte) ([]byte, error) {
 
 func constructMessage(key, iv []byte, msg string) ([]byte, error) {
 
-	/* Initialize ChaCha20-Poly1305 authenticated encryption.
-
-	   ChaCha20-Poly1305 combines two cryptographic algorithms:
-
-	   1. ChaCha20: Encrypts the original message.
-	   2. Poly1305: Generates an authentication tag to verify
-	      the integrity and authenticity of the encrypted message.
-	*/
-
 	if len(iv) != 12 {
 		return nil, fmt.Errorf("invalid iv length")
 	}

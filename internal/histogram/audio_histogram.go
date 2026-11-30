@@ -15,7 +15,9 @@ func BuildWavHistogram(fileBytes []byte) (HistogramResponse, error) {
 
 	bins := make([]int, 256)
 	for _, sample := range buf.Data {
+
 		// Low byte preserves the exact LSB even/odd pairs!
+
 		bins[uint8(sample&0xFF)]++
 	}
 

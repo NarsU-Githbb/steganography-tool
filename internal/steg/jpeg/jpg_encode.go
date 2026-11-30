@@ -33,11 +33,13 @@ func EmbedJPEGBits(jpegData *JPEGData, bits []byte) error {
 			}
 
 			// Forward 2D DCT + Quantized Bit Embedding
+
 			coeffs := dct2D(block)
 			coeffs[embedRow][embedCol] = embedBitQuantized(coeffs[embedRow][embedCol], embedDelta, int(bits[bitIdx]))
 			bitIdx++
 
 			// Inverse 2D DCT + Level-shift back and clamp to [0, 255]
+
 			reconstructed := idct2D(coeffs)
 			for r := 0; r < blockSize; r++ {
 				for c := 0; c < blockSize; c++ {
@@ -59,9 +61,11 @@ func EmbedJPEGBits(jpegData *JPEGData, bits []byte) error {
 	return nil
 }
 
-//embedBitQuantized() – Hides a message bit
-// embedBitQuantized adjusts coeff(u,v) using step delta so parity encodes bit (0 or 1).
+/*
+	embedBitQuantized() – Hides a message bit
 
+embedBitQuantized adjusts coeff(u,v) using step delta so parity encodes bit (0 or 1).
+*/
 func embedBitQuantized(coeff, delta float64, bit int) float64 {
 	q := math.Round(coeff / delta)
 	if int(math.Abs(q))%2 != (bit & 1) {

@@ -1,14 +1,16 @@
 package payload
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 )
 
 func ParseMagicHeader(msg string) (string, bool, error) {
 
-	// Minimum header size: 6 bytes
-	if len(msg) < 6 {
+	// Minimum header size: 10 bytes
+
+	if len(msg) < 10 {
 		return "", false, errors.New("payload too short")
 	}
 
@@ -23,17 +25,37 @@ func ParseMagicHeader(msg string) (string, bool, error) {
 	if version != 1 {
 		return "", false, errors.New("unsupported payload version")
 	}
-	password := magic[5]
+
+	password := msg[5]
 	var passwordCheck bool
 
-	if password == 1 {
-		passwordCheck = true
-	} else {
+	switch password {
+	case 0:
 		passwordCheck = false
+
+	case 1:
+		passwordCheck = true
+
+	default:
 		return "", false, errors.New("invalid encryption flag")
 	}
 
-	new_msg := msg[6:]
-	return new_msg, passwordCheck, nil
+	// Read message length
 
+	messageLength := binary.BigEndian.Uint32(
+		[]byte(msg[6:10]),
+	)
+
+	// Verify payload length
+
+	if uint64(messageLength) > uint64(len(msg)-10) {
+		return "", false, fmt.Errorf("incomplete payload: expected %d bytes, got %d",
+			messageLength, len(msg)-10)
+	}
+
+	// Extract exact message bytes
+
+	newMessage := msg[10 : 10+int(messageLength)]
+
+	return newMessage, passwordCheck, nil
 }

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>InvisiBits | Digital Forensics</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="webpage/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 
@@ -17,6 +17,17 @@
         <a href="#decode">Decode</a>
         <a href="#detect">Detect</a>
     </nav>
+        <div class="lsb-mode">
+    {{if .UseSubstitution}}
+        <span class="mode-indicator substitution">
+            LSB Substitution
+        </span>
+    {{else}}
+        <span class="mode-indicator matching">
+            LSB Matching
+        </span>
+    {{end}}
+</div>
 </header>
 
 <main>
@@ -78,6 +89,10 @@
                 <h3>Drop your file here</h3>
                 <p>or click to browse</p>
                 <small>PNG / JPG / JPEG / WAV — MAX 5MB</small>
+                <p class="file-info" id="encodeFileInfo">
+    No file selected
+</p>
+
             </div>
 
             <label>SECRET MESSAGE</label>
@@ -86,6 +101,7 @@
 
             <div class="character-count">MAX SIZE DEPENDS ON FILE CAPACITY</div>
 
+            {{if .UseCompression}}
                      <div id="compression-stats">
     <h3>Compression Statistics</h3>
     <p>Original size: <span id="original">-</span></p>
@@ -94,7 +110,7 @@
     <p>Compression savings: <span id="savings">-</span></p>
     <p>Lossless: <span id="lossless">-</span></p>
 </div>
-
+{{end}}
             <label>PASSWORD ENCRYPTION <span class="optional">(OPTIONAL)</span></label>
             <input type="password" placeholder="Enter encryption password">
 
@@ -128,13 +144,17 @@
                 <h3>Upload hidden-data file</h3>
                 <p>or drag and drop here</p>
                 <small>PNG / JPG / JPEG / WAV — MAX 5MB</small>
+                <p class="file-info" id="decodeFileInfo">
+    No file selected
+</p>
+
             </div>
 
             <label>DECRYPTION PASSWORD</label>
             <input type="password"
             placeholder="Enter password if encrypted">
 
-            <button class="primary-btn" type="button" disabled>
+            <button class="primary-btn" type="button">
                 🔓 DECODE MESSAGE
             </button>
 
@@ -173,6 +193,10 @@
                 <h3>Analyze suspicious file</h3>
                 <p>Inspect pixel &amp; sample histograms (LSB Matching vs. Substitution)</p>
                 <small>PNG / JPG / JPEG / WAV — MAX 5MB</small>
+                <p class="file-info" id="histogramFileInfo">
+    No file selected
+</p>
+
             </div>
 
             <button class="primary-btn" id="analyzeBtn">
@@ -198,7 +222,10 @@
     <p>INVISIBITS | DIGITAL FORENSICS TOOLKIT</p>
     <small>HIDE IT. FIND IT. REVEAL IT.</small>
 </footer>
+
+<!--Imports the chart.js (need to happen before script.js)-->
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="script.js"></script> 
+<script src="webpage/script.js"></script> 
 </body>
 </html>

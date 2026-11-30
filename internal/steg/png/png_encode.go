@@ -11,16 +11,11 @@ import (
 )
 
 /* EncodeMessagedPNG hides a message to png using the LSB Matching (±1) or optionally the
-LSB Substitution technique (if user uses secret flag in server startup).
-
-Use Transform Domain LSB (DCT Coefficient embedding) for jpeg files
+LSB Substitution technique (if user uses flag in server startup).
 */
 
 func EncodeMessagePNG(inputPath []byte, message string) ([]byte, error) {
 
-	// Add a null terminator marker "\x00" (00000000) so the decoder knows where to stop
-
-	message += "\x00"
 	bits := steg.StringToBits(message)
 
 	img, err := png.Decode(bytes.NewReader(inputPath))
@@ -125,7 +120,7 @@ func EncodeMessagePNG(inputPath []byte, message string) ([]byte, error) {
 }
 
 func EncodeMessagePNGSubs(inputPath []byte, message string) ([]byte, error) {
-	message += "\x00"
+
 	bits := steg.StringToBits(message)
 
 	img, err := png.Decode(bytes.NewReader(inputPath))
@@ -152,11 +147,13 @@ func EncodeMessagePNGSubs(inputPath []byte, message string) ([]byte, error) {
 	bitCount := len(bits)
 
 	// LSB Substitution math on a single channel byte
+
 	replaceByte := func(currentByte byte, secretBit byte) byte {
 		return (currentByte & 254) | secretBit
 	}
 
 	// Loop applying Substitution Only
+
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			c := nrgbaImg.NRGBAAt(x, y)
@@ -183,6 +180,7 @@ func EncodeMessagePNGSubs(inputPath []byte, message string) ([]byte, error) {
 	}
 
 	// Encode to an in-memory buffer and return the bytes for your web handler
+
 	var buf bytes.Buffer
 	err = png.Encode(&buf, outImg)
 	if err != nil {

@@ -30,8 +30,6 @@ func UseStaticDictionaryDecompression(msg string) string {
 	return string(restored)
 }
 
-//Use this function to show information inside browser
-
 func CompressionStats(msg string) CompressionInfo {
 	original := []byte(msg)
 	compressed := Compress(original)

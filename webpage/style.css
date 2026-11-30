@@ -68,19 +68,14 @@ nav a:hover {
     color: var(--neon);
 }
 
-.status {
-    color: var(--neon);
-    font-size: 12px;
+.mode-indicator.matching {
+    color: #65d6a0;
+    border-color: rgba(40, 180, 110, 0.3);
 }
 
-.status-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    background: var(--neon);
-    border-radius: 50%;
-    box-shadow: 0 0 10px var(--neon);
-    margin-right: 6px;
+.mode-indicator.substitution {
+    color: #79baff;
+    border-color: rgba(60, 140, 255, 0.3);
 }
 
 /* HERO */
@@ -201,6 +196,14 @@ label {
     font-size: 35px;
     color: var(--neon);
     margin-bottom: 10px;
+}
+
+.file-info {
+    margin-top: 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: #00ff99;
+    overflow-wrap: anywhere;
 }
 
 .upload-box h3 {

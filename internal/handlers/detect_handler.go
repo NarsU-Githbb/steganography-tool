@@ -24,7 +24,6 @@ func Histogram(w http.ResponseWriter, r *http.Request) {
 		defer r.MultipartForm.RemoveAll()
 	}
 
-	// Match your frontend FormData key
 	file, fileHeader, err := r.FormFile("file")
 	if err != nil {
 		http.Error(w, "Failed to retrieve uploaded file", http.StatusBadRequest)

@@ -33,7 +33,7 @@ func (m *LSBMethod) Encoding(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	r.Body = http.MaxBytesReader(w, r.Body, 6<<20)
+	r.Body = http.MaxBytesReader(w, r.Body, 5<<20)
 
 	err := r.ParseMultipartForm(6 << 20)
 	if err != nil {
@@ -55,6 +55,7 @@ func (m *LSBMethod) Encoding(w http.ResponseWriter, r *http.Request) {
 	defer file.Close()
 
 	// Check file size (5MB maximum)
+
 	if fileHeader.Size > 5*1024*1024 {
 		http.Error(w, "File exceeds 5MB limit",
 			http.StatusBadRequest)
@@ -62,12 +63,15 @@ func (m *LSBMethod) Encoding(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Read file contents
+
 	fileBytes, err := io.ReadAll(file)
 	if err != nil {
 		http.Error(w, "Failed to read uploaded file",
 			http.StatusInternalServerError)
 		return
 	}
+
+	// Identify file type
 
 	fileType, err := Validate(fileBytes)
 	if err != nil {
@@ -92,6 +96,8 @@ func (m *LSBMethod) Encoding(w http.ResponseWriter, r *http.Request) {
 		passwordCheck = true
 	}
 
+	// Encrypt message if password protection was enabled
+
 	if passwordCheck == true {
 		stegReadyMSG, err = password.PasswordEncryption(msg, inputPassword)
 		if err != nil {
@@ -106,6 +112,8 @@ func (m *LSBMethod) Encoding(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var compressed_msg string
+
+	//Compress text if text compression was used (& flag abled)
 
 	if m.UseCompressionFlag {
 		compressed_msg = compression.UseStaticDictionaryCompression(stegReadyMSG)
@@ -122,6 +130,8 @@ func (m *LSBMethod) Encoding(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var stegImageBytes []byte
+
+	//guide to encode message function depending on filetype
 
 	switch fileType {
 

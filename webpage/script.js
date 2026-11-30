@@ -28,6 +28,86 @@ const downloadButton = document.querySelector(
 const analyzeBtn = document.getElementById('analyzeBtn');
 const zoomBtn = document.getElementById('zoomToggleBtn');
 
+// FILE SELECTION HANDLING
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+function setupFileInput(inputId, infoId) {
+
+    const input = document.getElementById(inputId);
+    const info = document.getElementById(infoId);
+
+    input.addEventListener('change', () => {
+
+        const file = input.files[0];
+
+        if (!file) {
+            info.textContent = "No file selected";
+            return;
+        }
+
+        if (file.size > MAX_FILE_SIZE) {
+
+            info.textContent = "ERROR: File exceeds 5MB limit!";
+            info.style.color = "#ff4444";
+
+            input.value = "";
+
+            return;
+        }
+
+        const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+
+        info.textContent =
+            `✓ ${file.name} (${fileSize} MiB)`;
+
+        info.style.color = "#00ff99";
+
+    });
+}
+
+// Initialize all three upload inputs
+
+setupFileInput("encodeFile", "encodeFileInfo");
+setupFileInput("decodeFile", "decodeFileInfo");
+setupFileInput("detectFile", "histogramFileInfo");
+
+//TEXT COMPRESSION INFO
+
+async function showCompressionStats(message) {
+
+
+
+    const statsContainer = document.getElementById("compression-stats");
+
+    // Check whether compression was implied by the user (if not don't show stats)
+
+    if (!statsContainer) {
+        return;
+    }
+
+    const response = await fetch(
+        `/compression-stats?msg=${encodeURIComponent(message)}`
+    );
+
+    const stats = await response.json();
+
+    document.getElementById("original").textContent =
+        stats.originalSize + " bytes";
+
+    document.getElementById("compressed").textContent =
+        stats.compressedSize + " bytes";
+
+    document.getElementById("saved").textContent =
+        stats.bytesSaved + " bytes";
+
+    document.getElementById("savings").textContent =
+        stats.savingsPercent.toFixed(2) + "%";
+
+    document.getElementById("lossless").textContent =
+        stats.lossless ? "Yes ✓" : "No ✗";
+}
+
 //ENCODE EVENT LISTENER
 
 encodeButton.addEventListener('click', async (event) => {
@@ -43,24 +123,21 @@ encodeButton.addEventListener('click', async (event) => {
         return;
     }
 
-    await showCompressionStats(messageInput.value);
-
-    const selectedFile = fileInputE.files[0];
-
-     // Create FormData
-    const formData = new FormData();
-
-    formData.append('image', selectedFile);
-    formData.append('secretMessage', messageInput.value);
-    formData.append('password', passwordInputE.value);
-
-    // Show loading state
-    encodeButton.disabled = true;
+     encodeButton.disabled = true;
     encodeButton.textContent = "ENCODING...";
 
     try {
 
-        // Send request to Go encode handler
+        await showCompressionStats(messageInput.value);
+        const selectedFile = fileInputE.files[0];
+
+
+        const formData = new FormData();
+
+        formData.append('file', selectedFile);
+        formData.append('secretMessage', messageInput.value);
+        formData.append('password', passwordInputE.value);
+
         const response = await fetch('/encode', {
             method: 'POST',
             body: formData
@@ -71,41 +148,31 @@ encodeButton.addEventListener('click', async (event) => {
             throw new Error(errorMessage || "Encoding failed");
         }
 
-/* Blob (Binary Large Object).
-
-it allows JavaScript to receive your encoded image as a file rather than as ordinary text.*/
-      
         const imageBlob = await response.blob();
-
-        //Extract filename from response headers
-
-        const contentDisposition =
-            response.headers.get('Content-Disposition');
-
-        let filename = 'invisibit_steg';
-
-        if (contentDisposition) {
-            const match = contentDisposition.match(/filename="?([^"]+)"?/);
-
-            if (match) {
-                filename = match[1];
-            }
-        }
 
         const downloadUrl = URL.createObjectURL(imageBlob);
 
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.download = filename;
+       const contentDisposition = response.headers.get('Content-Disposition');
 
-        document.body.appendChild(link);
+let downloadName = 'encoded_steg';
 
-        // Automatically clicks the link & removes it from the HTML document.
+if (contentDisposition) {
+    const match = contentDisposition.match(/filename="([^"]+)"/);
 
-        link.click();
-        link.remove();
+    if (match) {
+        downloadName = match[1];
+    }
+}
 
-     setTimeout(() => {
+const link = document.createElement('a');
+link.href = downloadUrl;
+link.download = downloadName;
+
+document.body.appendChild(link);
+link.click();
+link.remove();
+
+setTimeout(() => {
     URL.revokeObjectURL(downloadUrl);
 }, 1000);
 
@@ -123,8 +190,7 @@ it allows JavaScript to receive your encoded image as a file rather than as ordi
         encodeButton.textContent = "🔒 ENCODE MESSAGE";
 
     }
-    });
-
+});
 
 //DECODE EVENT LISTENER
 
@@ -143,7 +209,7 @@ decodeButton.addEventListener('click', async (event) => {
     
     const formData = new FormData();
 
-    formData.append('image', selectedFile);
+    formData.append('file', selectedFile);
     formData.append('password', passwordInputD.value);
 
     
@@ -197,31 +263,6 @@ alert("Message successfully decoded!");
 
         });
 
-//TEXT COMPRESSION INFO
-
-async function showCompressionStats(message) {
-    const response = await fetch(
-        `/compression-stats?msg=${encodeURIComponent(message)}`
-    );
-
-    const stats = await response.json();
-
-    document.getElementById("original").textContent =
-        stats.originalSize + " bytes";
-
-    document.getElementById("compressed").textContent =
-        stats.compressedSize + " bytes";
-
-    document.getElementById("saved").textContent =
-        stats.bytesSaved + " bytes";
-
-    document.getElementById("savings").textContent =
-        stats.savingsPercent.toFixed(2) + "%";
-
-    document.getElementById("lossless").textContent =
-        stats.lossless ? "Yes ✓" : "No ✗";
-}
-
 // DOWNLOAD DECODED MESSAGE
 
 downloadButton.addEventListener('click', (event) => {
@@ -257,8 +298,12 @@ downloadButton.addEventListener('click', (event) => {
 //Histogram EVENT LISTENER
 
 //Holds the active Chart.js instance so it can be destroyed before drawing a new one.
+
 let histChart = null; 
-// Stores the JSON data received from the backend so the chart can be redrawn without re-uploading the file.
+
+/* Stores the JSON data received from the backend so the chart can be redrawn 
+without re-uploading the file. */
+
 let lastHistData = null;
 let isPairZoomed = false;
 

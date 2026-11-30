@@ -189,7 +189,6 @@ func init() {
 	for _, word := range keys {
 		code := wordMap[word]
 
-		// Every token must be unique for decompression. (here for testing)
 		if previous, exists := seen[code]; exists {
 			panic("duplicate compression token: " + previous + " and " + word)
 		}

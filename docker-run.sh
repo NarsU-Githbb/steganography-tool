@@ -17,4 +17,5 @@ docker run --rm \
     --name "$CONTAINER_NAME" \
     -p "$PORT:8080" \
     -e PORT=8080 \
-    "$IMAGE_NAME"
+    "$IMAGE_NAME"  \
+    "$@"

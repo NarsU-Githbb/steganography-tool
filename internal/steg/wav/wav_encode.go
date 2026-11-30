@@ -9,10 +9,10 @@ import (
 
 func EncodeMessageWAV(inputPath []byte, message string) ([]byte, error) {
 
-	message += "\x00"
 	bits := steg.StringToBits(message)
 
 	// Read WAV structured data using your parser
+
 	wavData, err := ReadWAVData(inputPath)
 	if err != nil {
 		return nil, err
@@ -23,6 +23,7 @@ func EncodeMessageWAV(inputPath []byte, message string) ([]byte, error) {
 	}
 
 	// Check available capacity
+
 	if len(bits) > wavData.WavCapacity() {
 		return nil, fmt.Errorf("WAV file is too small to hold the message")
 	}
@@ -60,6 +61,7 @@ func EncodeMessageWAV(inputPath []byte, message string) ([]byte, error) {
 	}
 
 	// Iterate through the raw audio data 2 bytes at a time (16-bit samples)
+
 	for i := 0; i < len(wavData.Samples.Data) && bitIndex < bitCount; i++ {
 		sample := wavData.Samples.Data[i]
 
@@ -77,6 +79,7 @@ func EncodeMessageWAV(inputPath []byte, message string) ([]byte, error) {
 	}
 
 	// Write back out using your WAV writer
+
 	encoded, err := WriteWavData(wavData)
 	if err != nil {
 		return nil, err
@@ -87,7 +90,6 @@ func EncodeMessageWAV(inputPath []byte, message string) ([]byte, error) {
 
 func EncodeMessageWAVSubs(inputPath []byte, message string) ([]byte, error) {
 
-	message += "\x00"
 	bits := steg.StringToBits(message)
 
 	wavData, err := ReadWAVData(inputPath)
@@ -111,9 +113,12 @@ func EncodeMessageWAVSubs(inputPath []byte, message string) ([]byte, error) {
 	bitCount := len(bits)
 
 	// LSB Substitution math on a single channel byte
+
 	replaceSample := func(sample int, secretBit byte) int {
 		bitVal := int(secretBit)
+
 		// Convert ASCII '0'/'1' to integer 0/1 if bits are stored as bytes
+
 		return (sample &^ 1) | bitVal
 	}
 
