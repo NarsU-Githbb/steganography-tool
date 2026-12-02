@@ -107,7 +107,7 @@ func (m *LSBMethod) Decoding(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err != nil {
-		http.Error(w, "Decoding failed", http.StatusInternalServerError)
+		http.Error(w, "Message could not be found", http.StatusBadRequest)
 		return
 	}
 
@@ -115,7 +115,7 @@ func (m *LSBMethod) Decoding(w http.ResponseWriter, r *http.Request) {
 
 	headerless_message, passwordCheck, err := payload.ParseMagicHeader(secretMessage)
 	if err != nil {
-		http.Error(w, "Magic Header not found or missing!", http.StatusInternalServerError)
+		http.Error(w, "Magic Header not found or missing", http.StatusInternalServerError)
 		return
 	}
 
@@ -123,7 +123,7 @@ func (m *LSBMethod) Decoding(w http.ResponseWriter, r *http.Request) {
 
 	// Decrypt message if password protection was enabled
 
-	if passwordCheck == true {
+	if passwordCheck {
 		if inputPassword == "" {
 			http.Error(w, "Password is required", http.StatusBadRequest)
 			return
@@ -131,8 +131,8 @@ func (m *LSBMethod) Decoding(w http.ResponseWriter, r *http.Request) {
 
 		trueMessage, err = password.PasswordDecryption(headerless_message, inputPassword)
 		if err != nil {
-			http.Error(w, "password decryption failed!",
-				http.StatusInternalServerError)
+			http.Error(w, "Password decryption failed!",
+				http.StatusUnprocessableEntity)
 			return
 
 		}

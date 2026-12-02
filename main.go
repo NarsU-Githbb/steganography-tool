@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 )
 
 var Optional_lsb = flag.Bool("subs", false, "Uses a Simple LSB Substitution as default.")
@@ -32,6 +33,15 @@ func main() {
 	mux.HandleFunc("/histogram", handlers.Histogram)
 	mux.HandleFunc("/compression-stats", handlers.CompressionStatsHandler)
 
+	server := &http.Server{
+		Addr:              ":" + port,
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
 	log.Println("Server running on http://localhost:" + port)
-	log.Fatal(http.ListenAndServe(":"+port, mux))
+	log.Fatal(server.ListenAndServe())
 }

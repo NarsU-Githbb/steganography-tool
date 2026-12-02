@@ -28,6 +28,58 @@ const downloadButton = document.querySelector(
 const analyzeBtn = document.getElementById('analyzeBtn');
 const zoomBtn = document.getElementById('zoomToggleBtn');
 
+const encodeErrorMessages = {
+
+
+    "Invalid multipart form":
+        "The uploaded data could not be processed.",
+
+    "Failed to retrieve uploaded file":
+        "Unable to retrieve the uploaded file.",
+
+    "Failed to read uploaded file":
+        "The uploaded file could not be read.",
+
+    "password encyption failed":
+    "Unable to encrypt the message wtih password. Please try again!",
+
+ "Failed to construct payload":
+  "Unable to prepare the message for embedding.",
+
+ "Unsupported file type":
+          "The selected file type is not supported. Please use PNG, JPEG or WAV.",
+
+"Encoding failed":
+"Unable to embed the message into the selected file. The file may not have sufficient capacity.",
+};
+
+const decodeErrorMessages = {
+
+   "Password decryption failed!":
+        "Unable to decrypt the hidden message. The password may be incorrect or the data may be corrupted.",
+
+    "Magic Header not found or missing":
+        "Unable to decode the hidden message. The data may be invalid or corrupted.",
+
+    "Message could not be found":
+        "No hidden message could be found in the selected file.",
+
+    "Unsupported file type":
+        "The selected file type is not supported.",
+
+    "Invalid multipart form":
+        "The uploaded file could not be processed.",
+
+    "Failed to retrieve uploaded file":
+        "Unable to retrieve the uploaded file.",
+
+    "Password is required":
+        "This message is password-protected. Please enter a password.",
+
+    "Failed to read uploaded file":
+        "The uploaded file could not be read.",
+
+};    
 // FILE SELECTION HANDLING
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -180,9 +232,14 @@ setTimeout(() => {
 
     } catch (error) {
 
-        console.error("Encoding error:", error);
+      console.error("Encoding error:", error);
 
-        alert("Encoding failed: " + error.message);
+    const rawError = error.message.trim();
+
+    const friendlyMessage = encodeErrorMessages[rawError]
+        || "An unexpected error occurred while encoding the message.";
+
+    alert("Encoding failed: " + friendlyMessage);
 
     } finally {
 
@@ -246,12 +303,19 @@ alert("Message successfully decoded!");
 
         decodedMessage = '';
 
+ // Match backend error with a user-friendly message
+    const rawError = error.message.trim();
+
+     const friendlyMessage = decodeErrorMessages[rawError]
+        || "An unexpected error occurred while decoding the message.";
+
+
         messageOutput.textContent =
-            "// Decoding failed: " + error.message;
+            "// Decoding failed: " + friendlyMessage;
 
         downloadButton.disabled = true;
 
-        alert("Decoding failed: " + error.message);
+        alert("Decoding failed: " + friendlyMessage);
 
 
  } finally {

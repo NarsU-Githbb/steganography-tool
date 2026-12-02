@@ -98,10 +98,10 @@ func (m *LSBMethod) Encoding(w http.ResponseWriter, r *http.Request) {
 
 	// Encrypt message if password protection was enabled
 
-	if passwordCheck == true {
+	if passwordCheck {
 		stegReadyMSG, err = password.PasswordEncryption(msg, inputPassword)
 		if err != nil {
-			http.Error(w, "password encyption failed!",
+			http.Error(w, "password encryption failed",
 				http.StatusInternalServerError)
 			return
 		}
