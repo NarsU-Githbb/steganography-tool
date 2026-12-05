@@ -15,7 +15,6 @@ Before you get started, you should read this documentation to understand the pro
 * [What is Steganography?](docs/steganography.md)
 * [Password Encyption](docs/password-encryption.md)
 * [How the text compression work?](docs/text-compression.md)
-* [Help for kood/Sisu testers](docs/testing.md)
 
 ## Prerequisites
 
